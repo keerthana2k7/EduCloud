@@ -1,0 +1,77 @@
+# ==============================================================================
+# EduCloud - Git Ignore Rules
+# ==============================================================================
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.p12
+*.keystore
+application-local.yml
+application-local.properties
+application-secrets.yml
+
+# Java / Maven / Spring Boot
+backend/target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+.mvn/wrapper/maven-wrapper.jar
+!backend/.mvn/wrapper/maven-wrapper.properties
+
+# Local uploads & runtime data
+uploads/
+backend/uploads/
+data/
+logs/
+*.log
+
+# Node / React / Vite
+frontend/node_modules/
+**/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+
+# Docker
+docker-compose.override.yml
+
+# IDEs & Editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+!.vscode/extensions.json
+.project
+.classpath
+.settings/
+*.swp
+*.swo
+*~
+
+# OS Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Test Reports
+surefire-reports/
+failsafe-reports/
+playwright-report/
+test-results/

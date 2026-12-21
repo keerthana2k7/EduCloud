@@ -1,0 +1,112 @@
+# EduCloud — Development Tasks & Daily Module Tracker
+
+EduCloud is being built and pushed to GitHub **one module per day** across 10 structured phases.
+
+Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]` Blocked
+
+---
+
+## Module Delivery Log
+
+| Day | Module / Phase | Branch / Commit Scope | Status | Date |
+|-----|----------------|-----------------------|--------|------|
+| Day 1 | **Phase 1:** Requirements, Architecture, DB Design & Flyway Schema | `main` (`feat(phase-1): ...`) | Completed | 2026-12-21 |
+| Day 2 | **Phase 2:** Spring Boot Setup, Maven, Entities & Repositories | `main` | Pending | — |
+| Day 3 | **Phase 3:** Authentication, JWT Security, Refresh Rotation & RBAC | `main` | Pending | — |
+| Day 4 | **Phase 4:** Student, Faculty, Department & Course Management APIs | `main` | Pending | — |
+| Day 5 | **Phase 5:** Enrollment, Attendance, Exams, Marks, Announcements, Documents & Reports | `main` | Pending | — |
+| Day 6 | **Phase 6:** React + Vite + Tailwind Frontend Setup, Auth & Dashboards | `main` | Pending | — |
+| Day 7 | **Phase 7:** Complete Frontend–Backend Integration (All Role Pages) | `main` | Pending | — |
+| Day 8 | **Phase 8:** Docker, Docker Compose, Nginx & Local Verification | `main` | Pending | — |
+| Day 9 | **Phase 9:** Automated Testing (JUnit/Mockito/Vitest), Security Checks & Bug Fixes | `main` | Pending | — |
+| Day 10 | **Phase 10:** AWS Deployment Prep, CI/CD, Postman & Final Documentation | `main` | Pending | — |
+
+---
+
+## Detailed Checklist
+
+### Phase 1 — Requirements, Architecture & Database Design (Day 1)
+- [x] Inspect workspace and installed toolchains (Java 25 targeting Java 21, Node 24, npm 11, Docker 29, Maven 3.9.8 cached)
+- [x] Initialize isolated Git repository connected to `https://github.com/keerthana2k7/EduCloud.git`
+- [x] Create `.gitignore` and `.env.example` (zero secrets committed)
+- [x] Document system architecture, diagrams, ADRs & security blueprint (`docs/ARCHITECTURE.md`)
+- [x] Document normalized 16-table database design, ER diagram, indexes & grading rules (`docs/DATABASE_DESIGN.md`)
+- [x] Create production Flyway migration (`backend/src/main/resources/db/migration/V1__init_schema.sql`)
+- [x] Create core role reference migration (`backend/src/main/resources/db/migration/V2__seed_roles.sql`)
+- [x] Write professional initial `README.md` with diagrams, roadmap & PowerShell setup notes
+- [x] Verify SQL syntax/structure and push Module 1 to GitHub
+
+### Phase 2 — Spring Boot Setup, Migrations & Entities (Day 2)
+- [ ] Create `backend/pom.xml` (Spring Boot 3.x, Java 21 target, JPA, Security, Flyway, MySQL, Validation, OpenAPI, MapStruct/mappers, Testcontainers)
+- [ ] Configure Maven wrapper (`mvnw`, `mvnw.cmd`)
+- [ ] Create `application.yml`, `application-dev.yml`, `application-prod.yml`
+- [ ] Create `com.educloud` base package structure
+- [ ] Implement all 16 JPA entities with relationships, auditing timestamps, and constraints
+- [ ] Implement Spring Data JPA repositories with custom queries
+- [ ] Create dev-only seed data migration (`db/dev/V99__seed_dev_data.sql`: 5 depts, 10 faculty, 50 students, 15 courses, attendance, exams, marks, announcements)
+- [ ] Verify Maven compilation and entity mapping tests
+
+### Phase 3 — Authentication, Authorization & Security (Day 3)
+- [ ] Spring Security 6 filter chain (stateless JWT access + HttpOnly refresh cookie)
+- [ ] BCrypt password hashing & JWT token provider
+- [ ] Refresh token rotation & revocation stored in `refresh_tokens`
+- [ ] CSRF strategy for cookie-authenticated refresh/logout endpoints
+- [ ] Login rate limiting
+- [ ] CORS configuration from environment variables
+- [ ] `/api/v1/auth/login`, `/refresh`, `/logout`, `/change-password`, `/me`
+- [ ] Global exception handler & standardized error payload
+- [ ] Audit logging service & helper
+
+### Phase 4 — Student, Faculty, Department & Course Management (Day 4)
+- [ ] Department CRUD APIs (`/api/v1/departments`)
+- [ ] Student CRUD APIs with search, filter, sort, pagination, soft deactivate (`/api/v1/students`)
+- [ ] Faculty CRUD & course assignment APIs (`/api/v1/faculty`)
+- [ ] Course CRUD APIs (`/api/v1/courses`)
+- [ ] DTOs, mappers, validation annotations & resource-ownership security checks
+- [ ] OpenAPI/Swagger annotations
+
+### Phase 5 — Attendance, Exams, Enrollment, Announcements, Documents & Reports (Day 5)
+- [ ] Enrollment APIs with duplicate prevention (`/api/v1/enrollments`)
+- [ ] Bulk & single attendance marking, percentage calculation, `< 75%` warnings (`/api/v1/attendance`)
+- [ ] Examination & marks APIs, grade calculation, GPA/CGPA service (`/api/v1/examinations`, `/api/v1/marks`)
+- [ ] Role-scoped announcements (`/api/v1/announcements`)
+- [ ] Storage abstraction (local dev + private AWS S3 prod with presigned URLs) (`/api/v1/documents`)
+- [ ] Dashboard KPI & chart endpoints (admin, faculty, student) (`/api/v1/dashboard/*`)
+- [ ] Analytics & CSV report export (`/api/v1/reports`)
+- [ ] Audit log read endpoint (`/api/v1/audit-logs`)
+
+### Phase 6 — React Frontend & Responsive Dashboards (Day 6)
+- [ ] Initialize React + Vite + Tailwind CSS + React Router + Axios + Recharts + Lucide Icons
+- [ ] Design system: Navy/Indigo palette, light & dark mode, typography, skeletons, empty/error states, toasts, modals
+- [ ] AuthContext, protected routes, Axios interceptors with silent refresh
+- [ ] Public pages: Landing, Login, 403 Unauthorized, 404 Not Found
+- [ ] Collapsible sidebar + topbar dashboard layout with breadcrumbs
+
+### Phase 7 — Complete Frontend–Backend Integration (Day 7)
+- [ ] All Administrator pages (dashboard, students, faculty, departments, courses, enrollments, attendance, exams, announcements, reports, audit logs, settings)
+- [ ] All Faculty pages (dashboard, assigned courses, student list, mark attendance, attendance history, enter marks, performance reports, announcements, profile)
+- [ ] All Student pages (dashboard, profile, courses, attendance, results, performance charts, announcements, printable/downloadable reports)
+- [ ] CSV download & printable academic transcript view
+
+### Phase 8 — Docker, Nginx & Local Verification (Day 8)
+- [ ] Backend multi-stage `Dockerfile` & `.dockerignore`
+- [ ] Frontend multi-stage `Dockerfile` & `.dockerignore`
+- [ ] Nginx reverse proxy config (`nginx/nginx.conf`)
+- [ ] `docker-compose.yml` with MySQL 8, persistent volume, internal network & health checks
+- [ ] End-to-end verification via `docker compose up --build`
+
+### Phase 9 — Automated Testing, Security Checks & Bug Fixing (Day 9)
+- [ ] Backend unit & integration tests (JUnit 5, Mockito, Spring Boot Test, Testcontainers)
+- [ ] Frontend tests (Vitest + React Testing Library)
+- [ ] Security review (IDOR, RBAC, upload validation, CSRF, XSS, SQLi, secret scan)
+- [ ] Fix any discovered defects and record real test outputs in `docs/TESTING.md`
+
+### Phase 10 — AWS Deployment Prep, CI/CD & Documentation (Day 10)
+- [ ] GitHub Actions CI/CD workflow (`.github/workflows/ci.yml` + manual-approval deploy job)
+- [ ] Postman collection (`postman/EduCloud.postman_collection.json`)
+- [ ] `docs/API_DOCUMENTATION.md`
+- [ ] `docs/AWS_DEPLOYMENT.md` (EC2, RDS, S3, CloudWatch, HTTPS, IAM, Security Groups, costs, budgets, cleanup)
+- [ ] `docs/TESTING.md`
+- [ ] `docs/LEARNING_GUIDE.md`
+- [ ] `docs/INTERVIEW_PREPARATION.md` (30 project-based Q&As)
+- [ ] Final polish & screenshot updates in `README.md`
