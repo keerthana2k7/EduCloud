@@ -1,0 +1,30 @@
+# ==============================================================================
+# Development Profile (local only)
+# Loads db/dev/V99__seed_dev_data.sql with fictional demo data and accounts.
+# NEVER activate this profile in production!
+# ==============================================================================
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/educloud?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    # Includes dev-only fictional sample data alongside production migrations.
+    locations: classpath:db/migration,classpath:db/dev
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.educloud: ${LOG_LEVEL_APP:DEBUG}
+    org.flywaydb: INFO

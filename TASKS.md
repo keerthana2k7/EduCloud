@@ -11,7 +11,7 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 | Day | Module / Phase | Branch / Commit Scope | Status | Date |
 |-----|----------------|-----------------------|--------|------|
 | Day 1 | **Phase 1:** Requirements, Architecture, DB Design & Flyway Schema | `main` (`feat(phase-1): ...`) | Completed | 2026-12-21 |
-| Day 2 | **Phase 2:** Spring Boot Setup, Maven, Entities & Repositories | `main` | Pending | — |
+| Day 2 | **Phase 2:** Spring Boot Setup, Maven, Entities & Repositories | `main` (`feat(module-2): ...`) | Completed | 2026-12-22 |
 | Day 3 | **Phase 3:** Authentication, JWT Security, Refresh Rotation & RBAC | `main` | Pending | — |
 | Day 4 | **Phase 4:** Student, Faculty, Department & Course Management APIs | `main` | Pending | — |
 | Day 5 | **Phase 5:** Enrollment, Attendance, Exams, Marks, Announcements, Documents & Reports | `main` | Pending | — |
@@ -37,14 +37,14 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 - [x] Verify SQL syntax/structure and push Module 1 to GitHub
 
 ### Phase 2 — Spring Boot Setup, Migrations & Entities (Day 2)
-- [ ] Create `backend/pom.xml` (Spring Boot 3.x, Java 21 target, JPA, Security, Flyway, MySQL, Validation, OpenAPI, MapStruct/mappers, Testcontainers)
-- [ ] Configure Maven wrapper (`mvnw`, `mvnw.cmd`)
-- [ ] Create `application.yml`, `application-dev.yml`, `application-prod.yml`
-- [ ] Create `com.educloud` base package structure
-- [ ] Implement all 16 JPA entities with relationships, auditing timestamps, and constraints
-- [ ] Implement Spring Data JPA repositories with custom queries
-- [ ] Create dev-only seed data migration (`db/dev/V99__seed_dev_data.sql`: 5 depts, 10 faculty, 50 students, 15 courses, attendance, exams, marks, announcements)
-- [ ] Verify Maven compilation and entity mapping tests
+- [x] Create `backend/pom.xml` (Spring Boot 3.5.5, Java 21 target, JPA, Security, Actuator, Flyway, MySQL, Validation, OpenAPI, H2 tests)
+- [x] Configure Maven wrapper properties (`.mvn/wrapper/maven-wrapper.properties`)
+- [x] Create `application.yml`, `application-dev.yml`, `application-prod.yml`, and `application-test.yml`
+- [x] Create `EduCloudApplication.java` under `com.educloud`
+- [x] Implement 10 domain enums and 15 JPA entities mapping all 16 MySQL tables (`user_roles` via `@JoinTable`)
+- [x] Implement 15 Spring Data JPA repositories with paginated search `countQuery`s, ownership checks, and aggregations
+- [x] Create dev-only seed data migration (`db/dev/V99__seed_dev_data.sql`: 5 depts, 10 faculty, 50 students, 15 courses, 150 enrollments, 400 attendance, 30 exams, 200 marks, 6 announcements, 3 dev accounts with real BCrypt hashes)
+- [x] Verify Maven compilation (`release 21`) and JPA repository tests (`4/4` passed on H2 MySQL mode)
 
 ### Phase 3 — Authentication, Authorization & Security (Day 3)
 - [ ] Spring Security 6 filter chain (stateless JWT access + HttpOnly refresh cookie)

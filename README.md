@@ -1,6 +1,6 @@
 # EduCloud — Cloud-Based Student Management System
 
-![Status](https://img.shields.io/badge/Status-Module%201%20Complete%20(1%2F10)-indigo)
+![Status](https://img.shields.io/badge/Status-Module%202%20Complete%20(2%2F10)-indigo)
 ![Java](https://img.shields.io/badge/Java-21%20LTS-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite%20%2B%20Tailwind-61DAFB?logo=react&logoColor=black)
@@ -11,7 +11,7 @@
 A production-oriented, cloud-ready **Student Management System** built to demonstrate real-world full-stack engineering skills in **Java 21, Spring Boot, Spring Security (JWT + Refresh Rotation), React, MySQL 8, Flyway, Docker, and AWS**.
 
 > **Development Progress:** Built and pushed incrementally (**one module per day**).  
-> Currently completed: **Day 1 — Module 1: Requirements, System Architecture, Database Design & Flyway Schema.**  
+> Currently completed: **Day 2 — Module 2: Spring Boot Setup, 15 JPA Entities (16 Tables), 15 Repositories, Dev Seed Data & JPA Tests.**  
 > Track daily progress in [TASKS.md](TASKS.md).
 
 ---
@@ -109,13 +109,28 @@ See the complete column-level schema, constraints, indexes, and GPA/CGPA rules i
 ```text
 EduCloud/
 ├── backend/
+│   ├── .mvn/wrapper/maven-wrapper.properties
+│   ├── pom.xml                                      # Spring Boot 3.5.5, Java 21 target
 │   └── src/
-│       └── main/
-│           └── resources/
-│               └── db/
-│                   └── migration/
-│                       ├── V1__init_schema.sql      # All 16 MySQL 8 tables, FKs, checks, indexes
-│                       └── V2__seed_roles.sql       # Reference roles (ADMIN, FACULTY, STUDENT)
+│       ├── main/
+│       │   ├── java/com/educloud/
+│       │   │   ├── EduCloudApplication.java
+│       │   │   ├── entity/                          # 15 JPA entities + 10 domain enums
+│       │   │   └── repository/                      # 15 Spring Data JPA repositories
+│       │   └── resources/
+│       │       ├── application.yml                  # Shared config (ddl-auto=validate)
+│       │       ├── application-dev.yml              # Dev profile (enables db/dev seed data)
+│       │       ├── application-prod.yml             # Prod profile (excludes db/dev)
+│       │       └── db/
+│       │           ├── migration/
+│       │           │   ├── V1__init_schema.sql      # All 16 MySQL 8 tables, FKs, checks, indexes
+│       │           │   └── V2__seed_roles.sql       # Reference roles (ADMIN, FACULTY, STUDENT)
+│       │           └── dev/
+│       │               └── V99__seed_dev_data.sql   # Dev-only fictional data & 3 demo accounts
+│       └── test/
+│           ├── java/com/educloud/repository/
+│           │   └── EduCloudRepositoryTest.java      # JPA & constraint verification tests
+│           └── resources/application-test.yml       # H2 MySQL-mode test config
 ├── frontend/                                        # Planned: Day 6-7 (React + Vite + Tailwind)
 ├── docs/
 │   ├── ARCHITECTURE.md                              # System design, flows, ADRs & security blueprint
@@ -162,7 +177,24 @@ Get-Content backend/src/main/resources/db/migration/V1__init_schema.sql | mysql 
 Get-Content backend/src/main/resources/db/migration/V2__seed_roles.sql | mysql -u root -p educloud
 ```
 
-> **Note:** Full Spring Boot startup (`mvnw spring-boot:run`), React dev server (`npm run dev`), and Docker Compose (`docker compose up --build`) will be added in Modules 2, 6, and 8 respectively.
+### 4. Development Demo Credentials (`dev` Profile Only)
+
+| Role | Email | Password |
+|------|-------|----------|
+| Administrator | `admin@educloud.dev` | `REDACTED_DEMO_CREDENTIAL` |
+| Faculty | `faculty@educloud.dev` | `REDACTED_DEMO_CREDENTIAL` |
+| Student | `student@educloud.dev` | `REDACTED_DEMO_CREDENTIAL` |
+
+> **Security Note:** These accounts exist strictly in `db/dev/V99__seed_dev_data.sql`, which is excluded from `application-prod.yml`.
+
+### 5. Run Backend Tests
+
+```powershell
+cd backend
+mvn test
+```
+
+> **Note:** Full JWT authentication endpoints, REST controllers, React dev server (`npm run dev`), and Docker Compose (`docker compose up --build`) will be added in Modules 3–8 respectively.
 
 ---
 

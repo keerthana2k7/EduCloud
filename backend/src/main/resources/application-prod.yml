@@ -1,0 +1,32 @@
+# ==============================================================================
+# Production Profile (AWS EC2 + RDS MySQL + Private S3)
+# All secrets MUST be injected via environment variables or IAM roles.
+# Demo seed data (classpath:db/dev) is intentionally EXCLUDED here.
+# ==============================================================================
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+      idle-timeout: 300000
+  flyway:
+    locations: classpath:db/migration
+    clean-disabled: true
+  jpa:
+    show-sql: false
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.educloud: ${LOG_LEVEL_APP:INFO}
