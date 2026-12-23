@@ -16,3 +16,20 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
+
+educloud:
+  jwt:
+    issuer: educloud-api-test
+    secret: dGVzdC1vbmx5LTI1Ni1iaXQtc2VjcmV0LWtleS1mb3ItZWR1Y2xvdWQtanVuaXQtdGVzdHM=
+    access-expiration-ms: 900000
+    refresh-expiration-ms: 604800000
+  cookie:
+    secure: false
+    same-site: Lax
+    refresh-cookie-name: educloud_refresh_token
+    refresh-cookie-path: /api/v1/auth
+  rate-limit:
+    login-max-attempts: 5
+    login-window-seconds: 60
+  cors:
+    allowed-origins: http://localhost:5173

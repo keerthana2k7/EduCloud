@@ -12,7 +12,7 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 |-----|----------------|-----------------------|--------|------|
 | Day 1 | **Phase 1:** Requirements, Architecture, DB Design & Flyway Schema | `main` (`feat(phase-1): ...`) | Completed | 2026-12-21 |
 | Day 2 | **Phase 2:** Spring Boot Setup, Maven, Entities & Repositories | `main` (`feat(module-2): ...`) | Completed | 2026-12-22 |
-| Day 3 | **Phase 3:** Authentication, JWT Security, Refresh Rotation & RBAC | `main` | Pending | — |
+| Day 3 | **Phase 3:** Authentication, JWT Security, Refresh Rotation & RBAC | `main` (`feat(module-3): ...`) | Completed | 2026-12-23 |
 | Day 4 | **Phase 4:** Student, Faculty, Department & Course Management APIs | `main` | Pending | — |
 | Day 5 | **Phase 5:** Enrollment, Attendance, Exams, Marks, Announcements, Documents & Reports | `main` | Pending | — |
 | Day 6 | **Phase 6:** React + Vite + Tailwind Frontend Setup, Auth & Dashboards | `main` | Pending | — |
@@ -47,15 +47,16 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 - [x] Verify Maven compilation (`release 21`) and JPA repository tests (`4/4` passed on H2 MySQL mode)
 
 ### Phase 3 — Authentication, Authorization & Security (Day 3)
-- [ ] Spring Security 6 filter chain (stateless JWT access + HttpOnly refresh cookie)
-- [ ] BCrypt password hashing & JWT token provider
-- [ ] Refresh token rotation & revocation stored in `refresh_tokens`
-- [ ] CSRF strategy for cookie-authenticated refresh/logout endpoints
-- [ ] Login rate limiting
-- [ ] CORS configuration from environment variables
-- [ ] `/api/v1/auth/login`, `/refresh`, `/logout`, `/change-password`, `/me`
-- [ ] Global exception handler & standardized error payload
-- [ ] Audit logging service & helper
+- [x] Spring Security 6 filter chain (stateless Bearer JWT access + HttpOnly refresh cookie + security headers)
+- [x] BCrypt password hashing & HMAC-SHA JWT token provider (`jjwt` 0.12.6)
+- [x] Refresh token rotation & reuse detection stored as SHA-256 hashes in `refresh_tokens`
+- [x] Double-submit cookie CSRF protection on cookie-authenticated endpoints (`POST /refresh`, `POST /logout`)
+- [x] Sliding-window login rate limiter (`429 Too Many Requests`)
+- [x] Restricted CORS configuration from environment variables
+- [x] `/api/v1/auth/login`, `/refresh`, `/logout`, `/change-password`, `/me`, `/csrf`
+- [x] Global exception handler (`@RestControllerAdvice`) & safe `ApiErrorResponse` payload
+- [x] Audit logging service (`audit_logs`) & OpenAPI Bearer JWT scheme
+- [x] Full unit & MockMvc security integration tests (`12/12` passing)
 
 ### Phase 4 — Student, Faculty, Department & Course Management (Day 4)
 - [ ] Department CRUD APIs (`/api/v1/departments`)

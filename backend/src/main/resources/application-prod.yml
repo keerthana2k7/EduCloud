@@ -26,6 +26,14 @@ springdoc:
   swagger-ui:
     enabled: ${SWAGGER_ENABLED:false}
 
+educloud:
+  jwt:
+    # Mandatory environment variable in production (never set a default here).
+    secret: ${JWT_SECRET}
+  cookie:
+    secure: ${COOKIE_SECURE:true}
+    same-site: ${COOKIE_SAME_SITE:Lax}
+
 logging:
   level:
     root: ${LOG_LEVEL_ROOT:INFO}

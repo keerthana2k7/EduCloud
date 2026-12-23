@@ -1,6 +1,6 @@
 # EduCloud — Cloud-Based Student Management System
 
-![Status](https://img.shields.io/badge/Status-Module%202%20Complete%20(2%2F10)-indigo)
+![Status](https://img.shields.io/badge/Status-Module%203%20Complete%20(3%2F10)-indigo)
 ![Java](https://img.shields.io/badge/Java-21%20LTS-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite%20%2B%20Tailwind-61DAFB?logo=react&logoColor=black)
@@ -11,7 +11,7 @@
 A production-oriented, cloud-ready **Student Management System** built to demonstrate real-world full-stack engineering skills in **Java 21, Spring Boot, Spring Security (JWT + Refresh Rotation), React, MySQL 8, Flyway, Docker, and AWS**.
 
 > **Development Progress:** Built and pushed incrementally (**one module per day**).  
-> Currently completed: **Day 2 — Module 2: Spring Boot Setup, 15 JPA Entities (16 Tables), 15 Repositories, Dev Seed Data & JPA Tests.**  
+> Currently completed: **Day 3 — Module 3: JWT Auth, Rotating HttpOnly Refresh Cookies, CSRF, Rate Limiting, Global Exceptions & Audit Logging.**  
 > Track daily progress in [TASKS.md](TASKS.md).
 
 ---
@@ -115,8 +115,16 @@ EduCloud/
 │       ├── main/
 │       │   ├── java/com/educloud/
 │       │   │   ├── EduCloudApplication.java
+│       │   │   ├── audit/                           # AuditLogService (security & admin events)
+│       │   │   ├── config/                          # SecurityConfig, OpenApiConfig, EduCloudProperties
+│       │   │   ├── controller/                      # AuthController (/api/v1/auth/*)
+│       │   │   ├── dto/auth/                        # Login, ChangePassword, Auth & User DTOs
 │       │   │   ├── entity/                          # 15 JPA entities + 10 domain enums
-│       │   │   └── repository/                      # 15 Spring Data JPA repositories
+│       │   │   ├── exception/                       # Custom exceptions & GlobalExceptionHandler
+│       │   │   ├── repository/                      # 15 Spring Data JPA repositories
+│       │   │   ├── security/                        # JWT, filter, cookies, rate limiter, CSRF
+│       │   │   ├── service/                         # AuthService, RefreshTokenService
+│       │   │   └── util/                            # TokenHashUtil, ClientIpUtil
 │       │   └── resources/
 │       │       ├── application.yml                  # Shared config (ddl-auto=validate)
 │       │       ├── application-dev.yml              # Dev profile (enables db/dev seed data)
@@ -128,8 +136,9 @@ EduCloud/
 │       │           └── dev/
 │       │               └── V99__seed_dev_data.sql   # Dev-only fictional data & 3 demo accounts
 │       └── test/
-│           ├── java/com/educloud/repository/
-│           │   └── EduCloudRepositoryTest.java      # JPA & constraint verification tests
+│           ├── java/com/educloud/
+│           │   ├── repository/EduCloudRepositoryTest.java
+│           │   └── security/                        # JWT, rate limiter & Auth MockMvc tests
 │           └── resources/application-test.yml       # H2 MySQL-mode test config
 ├── frontend/                                        # Planned: Day 6-7 (React + Vite + Tailwind)
 ├── docs/
