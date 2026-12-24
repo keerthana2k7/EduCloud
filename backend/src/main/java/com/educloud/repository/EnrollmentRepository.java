@@ -38,4 +38,16 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     );
 
     long countByCourseIdAndStatus(Long courseId, EnrollmentStatus status);
+
+    @Query("""
+            SELECT COUNT(e) > 0
+            FROM Enrollment e
+            JOIN FacultyCourse fc ON fc.course.id = e.course.id
+            WHERE e.student.id = :studentId
+              AND fc.faculty.id = :facultyId
+            """)
+    boolean isStudentTaughtByFaculty(
+            @Param("studentId") Long studentId,
+            @Param("facultyId") Long facultyId
+    );
 }

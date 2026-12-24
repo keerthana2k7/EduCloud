@@ -13,7 +13,7 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 | Day 1 | **Phase 1:** Requirements, Architecture, DB Design & Flyway Schema | `main` (`feat(phase-1): ...`) | Completed | 2026-12-21 |
 | Day 2 | **Phase 2:** Spring Boot Setup, Maven, Entities & Repositories | `main` (`feat(module-2): ...`) | Completed | 2026-12-22 |
 | Day 3 | **Phase 3:** Authentication, JWT Security, Refresh Rotation & RBAC | `main` (`feat(module-3): ...`) | Completed | 2026-12-23 |
-| Day 4 | **Phase 4:** Student, Faculty, Department & Course Management APIs | `main` | Pending | — |
+| Day 4 | **Phase 4:** Student, Faculty, Department & Course Management APIs | `main` (`feat(module-4): ...`) | Completed | 2026-12-24 |
 | Day 5 | **Phase 5:** Enrollment, Attendance, Exams, Marks, Announcements, Documents & Reports | `main` | Pending | — |
 | Day 6 | **Phase 6:** React + Vite + Tailwind Frontend Setup, Auth & Dashboards | `main` | Pending | — |
 | Day 7 | **Phase 7:** Complete Frontend–Backend Integration (All Role Pages) | `main` | Pending | — |
@@ -59,12 +59,13 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 - [x] Full unit & MockMvc security integration tests (`12/12` passing)
 
 ### Phase 4 — Student, Faculty, Department & Course Management (Day 4)
-- [ ] Department CRUD APIs (`/api/v1/departments`)
-- [ ] Student CRUD APIs with search, filter, sort, pagination, soft deactivate (`/api/v1/students`)
-- [ ] Faculty CRUD & course assignment APIs (`/api/v1/faculty`)
-- [ ] Course CRUD APIs (`/api/v1/courses`)
-- [ ] DTOs, mappers, validation annotations & resource-ownership security checks
-- [ ] OpenAPI/Swagger annotations
+- [x] Department CRUD APIs (`/api/v1/departments`)
+- [x] Student CRUD APIs with search, filter, sort, pagination, soft deactivate (`/api/v1/students`)
+- [x] Faculty CRUD & course assignment APIs (`/api/v1/faculty`)
+- [x] Course CRUD APIs (`/api/v1/courses`)
+- [x] DTOs, mappers, validation annotations & resource-ownership security checks
+- [x] OpenAPI/Swagger annotations
+- [x] MockMvc integration tests covering RBAC, IDOR ownership, validation, conflicts, and pagination (`16/16` passing)
 
 ### Phase 5 — Attendance, Exams, Enrollment, Announcements, Documents & Reports (Day 5)
 - [ ] Enrollment APIs with duplicate prevention (`/api/v1/enrollments`)

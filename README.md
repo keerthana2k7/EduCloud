@@ -1,6 +1,6 @@
 # EduCloud — Cloud-Based Student Management System
 
-![Status](https://img.shields.io/badge/Status-Module%203%20Complete%20(3%2F10)-indigo)
+![Status](https://img.shields.io/badge/Status-Module%204%20Complete%20(4%2F10)-indigo)
 ![Java](https://img.shields.io/badge/Java-21%20LTS-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite%20%2B%20Tailwind-61DAFB?logo=react&logoColor=black)
@@ -11,7 +11,7 @@
 A production-oriented, cloud-ready **Student Management System** built to demonstrate real-world full-stack engineering skills in **Java 21, Spring Boot, Spring Security (JWT + Refresh Rotation), React, MySQL 8, Flyway, Docker, and AWS**.
 
 > **Development Progress:** Built and pushed incrementally (**one module per day**).  
-> Currently completed: **Day 3 — Module 3: JWT Auth, Rotating HttpOnly Refresh Cookies, CSRF, Rate Limiting, Global Exceptions & Audit Logging.**  
+> Currently completed: **Day 4 — Module 4: Department, Student, Faculty & Course Management REST APIs, Pagination, Soft Deactivation & IDOR Ownership Checks.**  
 > Track daily progress in [TASKS.md](TASKS.md).
 
 ---
@@ -117,14 +117,15 @@ EduCloud/
 │       │   │   ├── EduCloudApplication.java
 │       │   │   ├── audit/                           # AuditLogService (security & admin events)
 │       │   │   ├── config/                          # SecurityConfig, OpenApiConfig, EduCloudProperties
-│       │   │   ├── controller/                      # AuthController (/api/v1/auth/*)
-│       │   │   ├── dto/auth/                        # Login, ChangePassword, Auth & User DTOs
+│       │   │   ├── controller/                      # Auth, Department, Student, Faculty & Course REST APIs
+│       │   │   ├── dto/                             # auth, common, department, student, faculty, course DTOs
 │       │   │   ├── entity/                          # 15 JPA entities + 10 domain enums
 │       │   │   ├── exception/                       # Custom exceptions & GlobalExceptionHandler
+│       │   │   ├── mapper/                          # Department, Student, Faculty & Course DTO mappers
 │       │   │   ├── repository/                      # 15 Spring Data JPA repositories
-│       │   │   ├── security/                        # JWT, filter, cookies, rate limiter, CSRF
-│       │   │   ├── service/                         # AuthService, RefreshTokenService
-│       │   │   └── util/                            # TokenHashUtil, ClientIpUtil
+│       │   │   ├── security/                        # JWT, filter, cookies, rate limiter, CSRF, AccessControlService
+│       │   │   ├── service/                         # Auth, RefreshToken, Department, Student, Faculty, Course
+│       │   │   └── util/                            # TokenHashUtil, ClientIpUtil, PaginationUtil
 │       │   └── resources/
 │       │       ├── application.yml                  # Shared config (ddl-auto=validate)
 │       │       ├── application-dev.yml              # Dev profile (enables db/dev seed data)
@@ -137,6 +138,7 @@ EduCloud/
 │       │               └── V99__seed_dev_data.sql   # Dev-only fictional data & 3 demo accounts
 │       └── test/
 │           ├── java/com/educloud/
+│           │   ├── controller/                      # AcademicManagementIntegrationTest (RBAC, IDOR, CRUD)
 │           │   ├── repository/EduCloudRepositoryTest.java
 │           │   └── security/                        # JWT, rate limiter & Auth MockMvc tests
 │           └── resources/application-test.yml       # H2 MySQL-mode test config
@@ -203,7 +205,7 @@ cd backend
 mvn test
 ```
 
-> **Note:** Full JWT authentication endpoints, REST controllers, React dev server (`npm run dev`), and Docker Compose (`docker compose up --build`) will be added in Modules 3–8 respectively.
+> **Note:** Enrollment, attendance, exams/marks, documents, dashboard/reporting APIs, React dev server (`npm run dev`), and Docker Compose (`docker compose up --build`) will be added in Modules 5–8 respectively.
 
 ---
 
