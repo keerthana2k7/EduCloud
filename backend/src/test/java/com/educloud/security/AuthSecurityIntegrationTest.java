@@ -268,4 +268,22 @@ class AuthSecurityIntegrationTest {
 
         assertThat(refreshTokenRepository.findAll()).allMatch(rt -> rt.isRevoked());
     }
+
+    @Test
+    @DisplayName("Trailing slashes and oversized Bearer tokens cannot bypass authentication or authorization")
+    void shouldRejectTrailingSlashBypassAndOversizedTokens() throws Exception {
+        // Unauthenticated trailing-slash probes must still return 401
+        mockMvc.perform(get("/api/v1/auth/me/"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/students/"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/audit-logs/"))
+                .andExpect(status().isUnauthorized());
+
+        // Oversized Bearer token (> 4096 chars) must be ignored and return 401
+        String oversized = "a".repeat(5000);
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + oversized))
+                .andExpect(status().isUnauthorized());
+    }
 }

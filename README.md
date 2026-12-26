@@ -2,13 +2,13 @@
 
 ![Status](https://img.shields.io/badge/Status-Backend%20Complete%20(Modules%201%E2%80%935)-indigo)
 ![Java](https://img.shields.io/badge/Java-21%20target-007396?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.5-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0%20%2F%20Flyway-4479A1?logo=mysql&logoColor=white)
 ![License](https://img.shields.io/badge/Purpose-Portfolio%20%2F%20Educational-slate)
 
 A modular **Student Management System** REST API built with **Java 21 (bytecode target), Spring Boot 3.5.5, Spring Security 6 (JWT + refresh-token rotation), Spring Data JPA, MySQL 8, and Flyway migrations**.
 
-> **Current Project Status:** The **Spring Boot backend** (Modules 1–5 of a 10-day roadmap) is implemented and verified with automated tests (`22/22` passing on H2 MySQL-compatibility mode).  
+> **Current Project Status:** The **Spring Boot backend** (Modules 1–5 of a 10-day roadmap) is implemented and verified with automated tests (`29/29` passing on H2 MySQL-compatibility mode).  
 > **Frontend (React + Vite), Docker/Docker Compose, CI/CD, and AWS deployment are NOT yet implemented** — see [Planned Enhancements](#planned-enhancements) below. Track module progress in [TASKS.md](TASKS.md).
 
 ---
@@ -23,10 +23,10 @@ Educational institutions often manage attendance, enrollments, marks, and studen
 
 | Layer | Implemented Technologies |
 |-------|--------------------------|
-| **Backend** | Java 21 release target (tested locally on JDK 25), Spring Boot 3.5.5, Spring Web MVC, Spring Data JPA, Hibernate 6.6, Spring Security 6, Spring Boot Actuator, Bean Validation (Jakarta) |
-| **Authentication** | `jjwt` 0.12.6 (HMAC-SHA JWT access tokens), BCrypt password hashing (cost 10), SHA-256-hashed rotating refresh tokens in HttpOnly cookies, double-submit CSRF on cookie-auth endpoints |
-| **Database** | MySQL 8.0 JDBC driver (`mysql-connector-j`), Flyway migrations (`V1`–`V3` schema/roles/precision fix, `V99` dev-only seed) |
-| **API Docs** | `springdoc-openapi-starter-webmvc-ui` 2.8.13 (Swagger UI disabled by default in `prod`) |
+| **Backend** | Java 21 release target (tested locally on JDK 25), Spring Boot 3.5.16, Spring Web MVC, Spring Data JPA, Hibernate 6.6, Spring Security 6, Spring Boot Actuator, Bean Validation (Jakarta) |
+| **Authentication** | `jjwt` 0.13.0 (HMAC-SHA JWT access tokens), BCrypt password hashing (cost 10), SHA-256-hashed rotating refresh tokens in HttpOnly cookies, double-submit CSRF on cookie-auth endpoints |
+| **Database** | MySQL 8.0 JDBC driver (`mysql-connector-j`), Flyway migrations (`V1`–`V3` schema/roles/precision fix, `V99` dev-only seed with locked accounts unlocked via env vars) |
+| **API Docs** | `springdoc-openapi-starter-webmvc-ui` 2.8.17 (Swagger UI disabled by default in `prod`) |
 | **File Storage** | Strategy interface (`StorageService`) with working `LocalStorageService` (UUID keys, extension/MIME allowlist, path-traversal guard); `S3StorageService` is currently an **unwired adapter stub** |
 | **Testing** | JUnit 5, Spring Boot Test, Spring Security Test, MockMvc, H2 in-memory DB (MySQL compatibility mode, test scope only) |
 
@@ -156,6 +156,10 @@ $env:DB_URL = "jdbc:mysql://localhost:3306/educloud?useSSL=false&allowPublicKeyR
 $env:DB_USERNAME = "<your_mysql_user>"
 $env:DB_PASSWORD = "<your_strong_mysql_password>"
 $env:JWT_SECRET = "<your_generated_base64_secret>"
+# Optional: unlock seeded dev accounts (accounts stay locked if unset)
+$env:DEV_ADMIN_PASSWORD = "<your_local_dev_admin_password>"
+$env:DEV_FACULTY_PASSWORD = "<your_local_dev_faculty_password>"
+$env:DEV_STUDENT_PASSWORD = "<your_local_dev_student_password>"
 ```
 
 ### 2. Database Setup (MySQL 8.0)
@@ -222,24 +226,23 @@ mvn test
 
 > **JDK 25 Note:** On JDK 25, passing `-DargLine="-javaagent:<path-to-mockito-core-5.17.0.jar>"` avoids Mockito dynamic self-attach stalls/warnings.
 
-Latest verified test run: **`22/22` passed** (`0` failures, `0` errors) across:
+Latest verified test run: **`29/29` passed** (`0` failures, `0` errors) across:
 - `AcademicManagementIntegrationTest` (`4/4`)
 - `AcademicOperationsIntegrationTest` (`3/3`)
-- `AuthSecurityIntegrationTest` (`4/4`)
+- `AuthSecurityIntegrationTest` (`5/5`)
 - `EduCloudRepositoryTest` (`4/4`)
 - `JwtTokenProviderTest` (`3/3`)
 - `LoginRateLimiterTest` (`1/1`)
+- `SecurityHardeningTest` (`6/6`)
 - `GradeCalculationServiceTest` (`3/3`)
 
-### Local Secret Scanning
+### Security Policy & Local Hooks
 
-If `gitleaks` is installed:
+See [SECURITY.md](SECURITY.md) for responsible disclosure and security practices. Install the version-controlled pre-commit secret-scanning hook locally:
 
 ```powershell
-gitleaks detect --source . --config .gitleaks.toml --redact
+.\scripts\install-hooks.ps1
 ```
-
-A local `.git/hooks/pre-commit` hook is also configured to block accidental commits of secret files (`.env`, `.pem`, `.key`, `credentials.json`) or credential patterns.
 
 ---
 

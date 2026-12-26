@@ -1,9 +1,12 @@
 package com.educloud.security;
 
 import com.educloud.audit.AuditLogService;
+import com.educloud.config.DevAccountPasswordInitializer;
 import com.educloud.config.EduCloudProperties;
+import com.educloud.entity.Role;
 import com.educloud.entity.User;
 import com.educloud.entity.enums.DocumentType;
+import com.educloud.entity.enums.RoleName;
 import com.educloud.exception.BadRequestException;
 import com.educloud.repository.DocumentRepository;
 import com.educloud.repository.StudentRepository;
@@ -15,6 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.InputStream;
@@ -23,6 +27,8 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -135,5 +141,47 @@ class SecurityHardeningTest {
             Map<String, Object> jwt = (Map<String, Object>) edu.get("jwt");
             assertThat(jwt.get("secret")).isEqualTo("${JWT_SECRET}");
         }
+    }
+
+    @Test
+    @DisplayName("DevAccountPasswordInitializer locks unset accounts and unlocks valid ones without enabling student50")
+    void shouldBootstrapDevAccountsSafely() {
+        User admin = new User("admin@educloud.dev", DevAccountPasswordInitializer.LOCKED_SENTINEL, "Admin");
+        admin.setActive(false);
+        admin.setRoles(Set.of(new Role(RoleName.ROLE_ADMIN, "Admin")));
+
+        User student1 = new User("student@educloud.dev", DevAccountPasswordInitializer.LOCKED_SENTINEL, "S1");
+        student1.setActive(false);
+        student1.setRoles(Set.of(new Role(RoleName.ROLE_STUDENT, "Student")));
+
+        User student50 = new User("student50@educloud.dev", DevAccountPasswordInitializer.LOCKED_SENTINEL, "S50");
+        student50.setActive(false);
+        student50.setRoles(Set.of(new Role(RoleName.ROLE_STUDENT, "Student")));
+
+        UserRepository repo = mock(UserRepository.class);
+        when(repo.findAll()).thenReturn(List.of(admin, student1, student50));
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
+
+        String studentRuntimePass = "St1!" + UUID.randomUUID();
+        DevAccountPasswordInitializer init = new DevAccountPasswordInitializer(
+                repo, encoder, "", "", studentRuntimePass
+        );
+        init.run(null);
+
+        assertThat(admin.isActive()).isFalse();
+        assertThat(admin.getPasswordHash()).isEqualTo(DevAccountPasswordInitializer.LOCKED_SENTINEL);
+        assertThat(student1.isActive()).isTrue();
+        assertThat(encoder.matches(studentRuntimePass, student1.getPasswordHash())).isTrue();
+        assertThat(student50.isActive()).isFalse();
+        assertThat(student50.getPasswordHash()).isEqualTo(DevAccountPasswordInitializer.LOCKED_SENTINEL);
+
+        // Second run must be idempotent and NOT overwrite an already-changed password.
+        String changedHash = encoder.encode("Chg1!" + UUID.randomUUID());
+        student1.setPasswordHash(changedHash);
+        DevAccountPasswordInitializer secondRun = new DevAccountPasswordInitializer(
+                repo, encoder, "", "", "New1!" + UUID.randomUUID()
+        );
+        secondRun.run(null);
+        assertThat(student1.getPasswordHash()).isEqualTo(changedHash);
     }
 }
