@@ -1,6 +1,6 @@
 # EduCloud — Cloud-Based Student Management System
 
-![Status](https://img.shields.io/badge/Status-Backend%20Complete%20(Modules%201%E2%80%935)-indigo)
+![Status](https://img.shields.io/badge/Status-Modules%201%E2%80%936%20Complete-indigo)
 ![Java](https://img.shields.io/badge/Java-21%20target-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0%20%2F%20Flyway-4479A1?logo=mysql&logoColor=white)
@@ -8,8 +8,8 @@
 
 A modular **Student Management System** REST API built with **Java 21 (bytecode target), Spring Boot 3.5.5, Spring Security 6 (JWT + refresh-token rotation), Spring Data JPA, MySQL 8, and Flyway migrations**.
 
-> **Current Project Status:** The **Spring Boot backend** (Modules 1–5 of a 10-day roadmap) is implemented and verified with automated tests (`29/29` passing on H2 MySQL-compatibility mode).  
-> **Frontend (React + Vite), Docker/Docker Compose, CI/CD, and AWS deployment are NOT yet implemented** — see [Planned Enhancements](#planned-enhancements) below. Track module progress in [TASKS.md](TASKS.md).
+> **Current Project Status:** The **Spring Boot backend** (Modules 1–5) and the **React + Vite + Tailwind frontend foundation & role dashboards** (Module 6) are implemented and verified (`29/29` backend tests passing, `npm run build` succeeding with `0` npm audit vulnerabilities).  
+> **Full Module 7 frontend pages, Docker/Docker Compose, CI/CD, and AWS deployment are NOT yet implemented** — see [Planned Enhancements](#planned-enhancements) below. Track module progress in [TASKS.md](TASKS.md).
 
 ---
 
@@ -249,7 +249,7 @@ See [SECURITY.md](SECURITY.md) for responsible disclosure and security practices
 ## Planned Enhancements
 
 The following roadmap items are **NOT yet implemented**:
-- **Frontend (Modules 6–7):** React + Vite + Tailwind CSS SPA with role dashboards, Axios silent-refresh interceptors, and charts.
+- **Frontend CRUD & Detail Pages (Module 7):** Full Admin, Faculty, and Student operational pages (directories, attendance marking grid, marks entry, CSV download UI, and printable transcripts).
 - **Containerization (Module 8):** Backend/frontend multi-stage `Dockerfile`s, `nginx/nginx.conf`, and `docker-compose.yml`.
 - **QA & Security Hardening (Module 9):** Testcontainers MySQL integration tests, frontend Vitest suite, magic-byte file verification, distributed rate limiting (Redis), and dependency CVE scanning.
 - **Cloud Deployment & CI/CD (Module 10):** AWS S3 SDK v2 wiring (`S3StorageService` with IAM Instance Profile / default credential chain), EC2 + RDS MySQL + private S3 + CloudWatch deployment, GitHub Actions CI/CD, and Postman collection.

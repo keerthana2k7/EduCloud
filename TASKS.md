@@ -15,7 +15,7 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 | Day 3 | **Phase 3:** Authentication, JWT Security, Refresh Rotation & RBAC | `main` (`feat(module-3): ...`) | Completed | 2026-12-23 |
 | Day 4 | **Phase 4:** Student, Faculty, Department & Course Management APIs | `main` (`feat(module-4): ...`) | Completed | 2026-12-24 |
 | Day 5 | **Phase 5:** Enrollment, Attendance, Exams, Marks, Announcements, Documents & Reports | `main` (`feat(module-5): ...`) | Completed | 2026-12-26 |
-| Day 6 | **Phase 6:** React + Vite + Tailwind Frontend Setup, Auth & Dashboards | `main` | Pending | — |
+| Day 6 | **Phase 6:** React + Vite + Tailwind Frontend Setup, Auth & Dashboards | `main` (`feat(module-6): ...`) | Completed | 2026-12-26 |
 | Day 7 | **Phase 7:** Complete Frontend–Backend Integration (All Role Pages) | `main` | Pending | — |
 | Day 8 | **Phase 8:** Docker, Docker Compose, Nginx & Local Verification | `main` | Pending | — |
 | Day 9 | **Phase 9:** Automated Testing (JUnit/Mockito/Vitest), Security Checks & Bug Fixes | `main` | Pending | — |
@@ -80,11 +80,12 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 - [x] Unit & MockMvc integration tests (`22/22` passing)
 
 ### Phase 6 — React Frontend & Responsive Dashboards (Day 6)
-- [ ] Initialize React + Vite + Tailwind CSS + React Router + Axios + Recharts + Lucide Icons
-- [ ] Design system: Navy/Indigo palette, light & dark mode, typography, skeletons, empty/error states, toasts, modals
-- [ ] AuthContext, protected routes, Axios interceptors with silent refresh
-- [ ] Public pages: Landing, Login, 403 Unauthorized, 404 Not Found
-- [ ] Collapsible sidebar + topbar dashboard layout with breadcrumbs
+- [x] Initialize React + Vite + Tailwind CSS + React Router + Axios + Recharts + Lucide Icons
+- [x] Design system: Navy/Indigo palette, light & dark mode, typography, skeletons, empty/error states, toasts, modals
+- [x] AuthContext, protected routes, Axios interceptors with silent refresh
+- [x] Public pages: Landing, Login, 403 Unauthorized, 404 Not Found
+- [x] Collapsible sidebar + topbar dashboard layout with breadcrumbs
+- [x] Role-based dashboards (Admin, Faculty, Student) connected to `/api/v1/dashboard/*` & `/api/v1/announcements` with Recharts visualizations
 
 ### Phase 7 — Complete Frontend–Backend Integration (Day 7)
 - [ ] All Administrator pages (dashboard, students, faculty, departments, courses, enrollments, attendance, exams, announcements, reports, audit logs, settings)
