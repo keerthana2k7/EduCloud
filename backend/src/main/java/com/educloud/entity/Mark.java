@@ -44,7 +44,7 @@ public class Mark {
     @Column(name = "grade_letter", length = 4)
     private String gradeLetter;
 
-    @Column(name = "grade_point", precision = 3, scale = 2)
+    @Column(name = "grade_point", precision = 4, scale = 2)
     private BigDecimal gradePoint;
 
     @Column(name = "remarks", length = 255)

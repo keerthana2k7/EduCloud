@@ -212,7 +212,7 @@ Maps students to courses for a given academic year.
 | `student_id` | `BIGINT` | NOT NULL, FK → `students(id)` | |
 | `marks_obtained` | `DECIMAL(6,2)` | NOT NULL, CHECK `>= 0` | Validated `<= examinations.max_marks` in service layer (MySQL `CHECK` cannot reference another table) |
 | `grade_letter` | `VARCHAR(4)` | NULL | Computed server-side on write |
-| `grade_point` | `DECIMAL(3,2)` | NULL | `0.00` to `10.00` |
+| `grade_point` | `DECIMAL(4,2)` | NULL | `0.00` to `10.00` (widened in Flyway `V3`) |
 | `remarks` | `VARCHAR(255)` | NULL | |
 | `entered_by_user_id` | `BIGINT` | NULL, FK → `users(id)` | Accountability |
 | `created_at` / `updated_at` | `TIMESTAMP` | NOT NULL | |

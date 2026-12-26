@@ -1,6 +1,6 @@
 # EduCloud — Cloud-Based Student Management System
 
-![Status](https://img.shields.io/badge/Status-Module%204%20Complete%20(4%2F10)-indigo)
+![Status](https://img.shields.io/badge/Status-Module%205%20Complete%20(5%2F10)-indigo)
 ![Java](https://img.shields.io/badge/Java-21%20LTS-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite%20%2B%20Tailwind-61DAFB?logo=react&logoColor=black)
@@ -11,7 +11,7 @@
 A production-oriented, cloud-ready **Student Management System** built to demonstrate real-world full-stack engineering skills in **Java 21, Spring Boot, Spring Security (JWT + Refresh Rotation), React, MySQL 8, Flyway, Docker, and AWS**.
 
 > **Development Progress:** Built and pushed incrementally (**one module per day**).  
-> Currently completed: **Day 4 — Module 4: Department, Student, Faculty & Course Management REST APIs, Pagination, Soft Deactivation & IDOR Ownership Checks.**  
+> Currently completed: **Day 5 — Module 5: Complete Backend API (Enrollments, Attendance & `<75%` Warnings, Exams/Marks & CBCS GPA/CGPA, Announcements, Documents, Dashboards, CSV Reports & Audit Logs).**  
 > Track daily progress in [TASKS.md](TASKS.md).
 
 ---
@@ -117,15 +117,16 @@ EduCloud/
 │       │   │   ├── EduCloudApplication.java
 │       │   │   ├── audit/                           # AuditLogService (security & admin events)
 │       │   │   ├── config/                          # SecurityConfig, OpenApiConfig, EduCloudProperties
-│       │   │   ├── controller/                      # Auth, Department, Student, Faculty & Course REST APIs
-│       │   │   ├── dto/                             # auth, common, department, student, faculty, course DTOs
+│       │   │   ├── controller/                      # 14 REST controllers (Auth, Academic, Ops, Dashboards, Reports, Audit)
+│       │   │   ├── dto/                             # auth, common, academic, ops, dashboard & audit DTOs
 │       │   │   ├── entity/                          # 15 JPA entities + 10 domain enums
 │       │   │   ├── exception/                       # Custom exceptions & GlobalExceptionHandler
 │       │   │   ├── mapper/                          # Department, Student, Faculty & Course DTO mappers
 │       │   │   ├── repository/                      # 15 Spring Data JPA repositories
 │       │   │   ├── security/                        # JWT, filter, cookies, rate limiter, CSRF, AccessControlService
-│       │   │   ├── service/                         # Auth, RefreshToken, Department, Student, Faculty, Course
-│       │   │   └── util/                            # TokenHashUtil, ClientIpUtil, PaginationUtil
+│       │   │   ├── service/                         # Core domain, CBCS grading, analytics & CSV services
+│       │   │   ├── storage/                         # StorageService (LocalStorageService + S3StorageService adapter)
+│       │   │   └── util/                            # TokenHashUtil, ClientIpUtil, PaginationUtil, CsvUtil
 │       │   └── resources/
 │       │       ├── application.yml                  # Shared config (ddl-auto=validate)
 │       │       ├── application-dev.yml              # Dev profile (enables db/dev seed data)
@@ -133,14 +134,16 @@ EduCloud/
 │       │       └── db/
 │       │           ├── migration/
 │       │           │   ├── V1__init_schema.sql      # All 16 MySQL 8 tables, FKs, checks, indexes
-│       │           │   └── V2__seed_roles.sql       # Reference roles (ADMIN, FACULTY, STUDENT)
+│       │           │   ├── V2__seed_roles.sql       # Reference roles (ADMIN, FACULTY, STUDENT)
+│       │           │   └── V3__widen_grade_point_precision.sql # DECIMAL(4,2) for 10.00 'O' grade
 │       │           └── dev/
 │       │               └── V99__seed_dev_data.sql   # Dev-only fictional data & 3 demo accounts
 │       └── test/
 │           ├── java/com/educloud/
-│           │   ├── controller/                      # AcademicManagementIntegrationTest (RBAC, IDOR, CRUD)
+│           │   ├── controller/                      # Management & Operations MockMvc integration tests
 │           │   ├── repository/EduCloudRepositoryTest.java
-│           │   └── security/                        # JWT, rate limiter & Auth MockMvc tests
+│           │   ├── security/                        # JWT, rate limiter & Auth MockMvc tests
+│           │   └── service/                         # GradeCalculationServiceTest
 │           └── resources/application-test.yml       # H2 MySQL-mode test config
 ├── frontend/                                        # Planned: Day 6-7 (React + Vite + Tailwind)
 ├── docs/
@@ -205,7 +208,7 @@ cd backend
 mvn test
 ```
 
-> **Note:** Enrollment, attendance, exams/marks, documents, dashboard/reporting APIs, React dev server (`npm run dev`), and Docker Compose (`docker compose up --build`) will be added in Modules 5–8 respectively.
+> **Note:** React + Vite + Tailwind frontend (`npm run dev`), Docker Compose (`docker compose up --build`), and AWS CI/CD docs will be added in Modules 6–10 respectively.
 
 ---
 

@@ -14,7 +14,7 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 | Day 2 | **Phase 2:** Spring Boot Setup, Maven, Entities & Repositories | `main` (`feat(module-2): ...`) | Completed | 2026-12-22 |
 | Day 3 | **Phase 3:** Authentication, JWT Security, Refresh Rotation & RBAC | `main` (`feat(module-3): ...`) | Completed | 2026-12-23 |
 | Day 4 | **Phase 4:** Student, Faculty, Department & Course Management APIs | `main` (`feat(module-4): ...`) | Completed | 2026-12-24 |
-| Day 5 | **Phase 5:** Enrollment, Attendance, Exams, Marks, Announcements, Documents & Reports | `main` | Pending | — |
+| Day 5 | **Phase 5:** Enrollment, Attendance, Exams, Marks, Announcements, Documents & Reports | `main` (`feat(module-5): ...`) | Completed | 2026-12-26 |
 | Day 6 | **Phase 6:** React + Vite + Tailwind Frontend Setup, Auth & Dashboards | `main` | Pending | — |
 | Day 7 | **Phase 7:** Complete Frontend–Backend Integration (All Role Pages) | `main` | Pending | — |
 | Day 8 | **Phase 8:** Docker, Docker Compose, Nginx & Local Verification | `main` | Pending | — |
@@ -68,14 +68,16 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 - [x] MockMvc integration tests covering RBAC, IDOR ownership, validation, conflicts, and pagination (`16/16` passing)
 
 ### Phase 5 — Attendance, Exams, Enrollment, Announcements, Documents & Reports (Day 5)
-- [ ] Enrollment APIs with duplicate prevention (`/api/v1/enrollments`)
-- [ ] Bulk & single attendance marking, percentage calculation, `< 75%` warnings (`/api/v1/attendance`)
-- [ ] Examination & marks APIs, grade calculation, GPA/CGPA service (`/api/v1/examinations`, `/api/v1/marks`)
-- [ ] Role-scoped announcements (`/api/v1/announcements`)
-- [ ] Storage abstraction (local dev + private AWS S3 prod with presigned URLs) (`/api/v1/documents`)
-- [ ] Dashboard KPI & chart endpoints (admin, faculty, student) (`/api/v1/dashboard/*`)
-- [ ] Analytics & CSV report export (`/api/v1/reports`)
-- [ ] Audit log read endpoint (`/api/v1/audit-logs`)
+- [x] Enrollment APIs with duplicate prevention (`/api/v1/enrollments`)
+- [x] Bulk & single attendance marking, percentage calculation, `< 75%` warnings (`/api/v1/attendance`)
+- [x] Examination & marks APIs, grade calculation, GPA/CGPA service (`/api/v1/examinations`, `/api/v1/marks`)
+- [x] Role-scoped announcements (`/api/v1/announcements`)
+- [x] Storage abstraction (local dev + private AWS S3 prod adapter stub) (`/api/v1/documents`)
+- [x] Dashboard KPI & chart endpoints (admin, faculty, student) (`/api/v1/dashboard/*`)
+- [x] Analytics & CSV report export with formula-injection neutralization (`/api/v1/reports`)
+- [x] Audit log read endpoint (`/api/v1/audit-logs`)
+- [x] Flyway `V3__widen_grade_point_precision.sql` (`DECIMAL(4,2)` for `10.00` `'O'` grade)
+- [x] Unit & MockMvc integration tests (`22/22` passing)
 
 ### Phase 6 — React Frontend & Responsive Dashboards (Day 6)
 - [ ] Initialize React + Vite + Tailwind CSS + React Router + Axios + Recharts + Lucide Icons

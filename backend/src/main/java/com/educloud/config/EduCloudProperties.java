@@ -171,6 +171,9 @@ public class EduCloudProperties {
         private String type = "local";
         private String localDir = "./uploads";
         private int maxFileSizeMb = 5;
+        private String s3Bucket;
+        private String s3Region = "ap-south-1";
+        private int presignedUrlMinutes = 15;
 
         public String getType() {
             return type;
@@ -194,6 +197,30 @@ public class EduCloudProperties {
 
         public void setMaxFileSizeMb(int maxFileSizeMb) {
             this.maxFileSizeMb = maxFileSizeMb;
+        }
+
+        public String getS3Bucket() {
+            return s3Bucket;
+        }
+
+        public void setS3Bucket(String s3Bucket) {
+            this.s3Bucket = s3Bucket;
+        }
+
+        public String getS3Region() {
+            return s3Region;
+        }
+
+        public void setS3Region(String s3Region) {
+            this.s3Region = s3Region;
+        }
+
+        public int getPresignedUrlMinutes() {
+            return presignedUrlMinutes;
+        }
+
+        public void setPresignedUrlMinutes(int presignedUrlMinutes) {
+            this.presignedUrlMinutes = presignedUrlMinutes;
         }
     }
 }
