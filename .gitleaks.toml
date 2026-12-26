@@ -1,0 +1,27 @@
+# EduCloud local Gitleaks configuration
+# Run locally with: gitleaks detect --source . --config .gitleaks.toml --redact
+# Pre-commit check: gitleaks protect --staged --config .gitleaks.toml --redact
+
+title = "EduCloud Secret Scanning Rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "spring-secret-fallback-default"
+description = "Spring Boot placeholder with hardcoded fallback password/secret/key/token"
+regex = '''\$\{[A-Z0-9_]*(PASSWORD|SECRET|API_KEY|ACCESS_KEY|TOKEN)[A-Z0-9_]*:[^}]+\}'''
+tags = ["spring", "config", "secret-default"]
+
+[[rules]]
+id = "jdbc-embedded-credentials"
+description = "JDBC connection string containing embedded username or password"
+regex = '''(?i)jdbc:[a-z0-9+]+://[^\s"']*(password|user)=[^\s&"']+'''
+tags = ["database", "jdbc"]
+
+[allowlist]
+description = "Allow safe documentation templates and strictly isolated H2 unit-test fixture"
+paths = [
+  '''^\.env\.example$''',
+  '''^backend/src/test/resources/application-test\.yml$''',
+]

@@ -10,9 +10,15 @@
 *.key
 *.jks
 *.p12
+*.pfx
 *.keystore
+.aws/
+secrets/
+credentials.json
 application-local.yml
 application-local.properties
+application-*.local.yml
+application-*.local.properties
 application-secrets.yml
 
 # Java / Maven / Spring Boot

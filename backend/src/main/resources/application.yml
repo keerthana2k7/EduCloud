@@ -1,8 +1,6 @@
 spring:
   application:
     name: educloud-backend
-  profiles:
-    default: dev
   jackson:
     time-zone: UTC
     serialization:

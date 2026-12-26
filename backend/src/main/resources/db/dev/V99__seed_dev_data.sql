@@ -3,10 +3,11 @@
 -- Loaded ONLY when spring.profiles.active=dev (see application-dev.yml).
 -- NEVER included in production migrations (classpath:db/migration).
 --
--- Dev Demo Accounts (LOCAL DEVELOPMENT ONLY):
---   Admin   : admin@educloud.dev   / REDACTED_DEMO_CREDENTIAL
---   Faculty : faculty@educloud.dev / REDACTED_DEMO_CREDENTIAL
---   Student : student@educloud.dev / REDACTED_DEMO_CREDENTIAL
+-- Dev Demo Accounts (LOCAL DEVELOPMENT ONLY — plaintext passwords intentionally
+-- omitted from version control; generate or rotate hashes before shared use):
+--   Admin   : admin@educloud.dev
+--   Faculty : faculty@educloud.dev
+--   Student : student@educloud.dev
 -- =============================================================================
 
 -- 1. Departments (5)

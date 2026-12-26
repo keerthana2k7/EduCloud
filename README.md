@@ -1,251 +1,252 @@
 # EduCloud — Cloud-Based Student Management System
 
-![Status](https://img.shields.io/badge/Status-Module%205%20Complete%20(5%2F10)-indigo)
-![Java](https://img.shields.io/badge/Java-21%20LTS-007396?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=springboot&logoColor=white)
-![React](https://img.shields.io/badge/React-Vite%20%2B%20Tailwind-61DAFB?logo=react&logoColor=black)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-EC2%20%7C%20RDS%20%7C%20S3-FF9900?logo=amazonaws&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Backend%20Complete%20(Modules%201%E2%80%935)-indigo)
+![Java](https://img.shields.io/badge/Java-21%20target-007396?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.5-6DB33F?logo=springboot&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0%20%2F%20Flyway-4479A1?logo=mysql&logoColor=white)
+![License](https://img.shields.io/badge/Purpose-Portfolio%20%2F%20Educational-slate)
 
-A production-oriented, cloud-ready **Student Management System** built to demonstrate real-world full-stack engineering skills in **Java 21, Spring Boot, Spring Security (JWT + Refresh Rotation), React, MySQL 8, Flyway, Docker, and AWS**.
+A modular **Student Management System** REST API built with **Java 21 (bytecode target), Spring Boot 3.5.5, Spring Security 6 (JWT + refresh-token rotation), Spring Data JPA, MySQL 8, and Flyway migrations**.
 
-> **Development Progress:** Built and pushed incrementally (**one module per day**).  
-> Currently completed: **Day 5 — Module 5: Complete Backend API (Enrollments, Attendance & `<75%` Warnings, Exams/Marks & CBCS GPA/CGPA, Announcements, Documents, Dashboards, CSV Reports & Audit Logs).**  
-> Track daily progress in [TASKS.md](TASKS.md).
+> **Current Project Status:** The **Spring Boot backend** (Modules 1–5 of a 10-day roadmap) is implemented and verified with automated tests (`22/22` passing on H2 MySQL-compatibility mode).  
+> **Frontend (React + Vite), Docker/Docker Compose, CI/CD, and AWS deployment are NOT yet implemented** — see [Planned Enhancements](#planned-enhancements) below. Track module progress in [TASKS.md](TASKS.md).
 
 ---
 
-## Problem Statement
+## Project Overview
 
-Educational institutions often rely on fragmented spreadsheets, paper attendance registers, and manual mark sheets. This leads to duplicate records, slow grade calculations, poor visibility into low-attendance students, and weak data security.
-
-**EduCloud** replaces manual record management with a single centralized, role-based, database-backed web platform where administrators, faculty, and students interact with real-time academic data securely.
+Educational institutions often manage attendance, enrollments, marks, and student profiles across disconnected spreadsheets and paper registers. **EduCloud** provides a centralized, role-based, database-backed REST API that enforces authentication, authorization, data integrity, and auditability across three roles: **Administrator**, **Faculty**, and **Student**.
 
 ---
 
-## Key Features
+## Actual Technology Stack (Verified in Repository)
 
-- **Role-Based Access Control (RBAC):** Dedicated dashboards and strict backend authorization for **Admin**, **Faculty**, and **Student** roles.
-- **Authentication & Security:** Short-lived JWT access tokens, rotating HttpOnly refresh cookies, BCrypt password hashing, login rate limiting, CSRF protection for cookie endpoints, CORS allowlisting, and ownership enforcement (preventing IDOR).
-- **Student & Faculty Management:** Unique registration/employee IDs, department mapping, search/filter/sort/pagination, profile pictures, and soft deactivation.
-- **Course & Enrollment Management:** Credits, semesters, faculty-course assignments, and duplicate-safe student enrollments.
-- **Attendance Tracking:** Single & bulk daily attendance (`PRESENT`, `ABSENT`, `LATE`), duplicate prevention, automatic attendance percentage calculation, monthly reports, and **< 75% low-attendance warnings**.
-- **Examinations & Grading:** Internal assessments, assignments, and semester exams with validation, configurable grading rules, automatic **GPA/CGPA calculation**, and performance trend charts.
-- **Announcements:** Institution-wide, department-scoped, and course-scoped announcements with priority levels.
-- **Document Storage:** Validated uploads using local storage in development and **private AWS S3 buckets with presigned URLs** in production.
-- **Reports & Auditability:** Dashboard KPIs, department distributions, CSV exports, printable academic transcripts, and immutable administrative `audit_logs`.
-
----
-
-## Technology Stack
-
-| Layer | Technologies |
-|-------|-------------|
-| **Backend** | Java 21 LTS, Spring Boot 3.x, Spring MVC, Spring Data JPA, Hibernate, Spring Security, JWT, Maven, Bean Validation, Springdoc OpenAPI (Swagger), JUnit 5, Mockito |
-| **Frontend** | React.js (Vite), JavaScript, Tailwind CSS, React Router, Axios, Recharts, Lucide React |
-| **Database** | MySQL 8.0, Flyway Migrations (InnoDB, `utf8mb4`, foreign keys, `CHECK` constraints, indexes) |
-| **Cloud & DevOps** | Docker, Docker Compose, Nginx Reverse Proxy, GitHub Actions CI/CD, AWS EC2, AWS RDS (MySQL), AWS S3 (private bucket), AWS CloudWatch |
+| Layer | Implemented Technologies |
+|-------|--------------------------|
+| **Backend** | Java 21 release target (tested locally on JDK 25), Spring Boot 3.5.5, Spring Web MVC, Spring Data JPA, Hibernate 6.6, Spring Security 6, Spring Boot Actuator, Bean Validation (Jakarta) |
+| **Authentication** | `jjwt` 0.12.6 (HMAC-SHA JWT access tokens), BCrypt password hashing (cost 10), SHA-256-hashed rotating refresh tokens in HttpOnly cookies, double-submit CSRF on cookie-auth endpoints |
+| **Database** | MySQL 8.0 JDBC driver (`mysql-connector-j`), Flyway migrations (`V1`–`V3` schema/roles/precision fix, `V99` dev-only seed) |
+| **API Docs** | `springdoc-openapi-starter-webmvc-ui` 2.8.13 (Swagger UI disabled by default in `prod`) |
+| **File Storage** | Strategy interface (`StorageService`) with working `LocalStorageService` (UUID keys, extension/MIME allowlist, path-traversal guard); `S3StorageService` is currently an **unwired adapter stub** |
+| **Testing** | JUnit 5, Spring Boot Test, Spring Security Test, MockMvc, H2 in-memory DB (MySQL compatibility mode, test scope only) |
 
 ---
 
-## System Architecture
+## Implemented Features (Verified from Source Code)
+
+### Security & Authentication (`/api/v1/auth`)
+- Stateless `Bearer` JWT access tokens + `HttpOnly`, `SameSite=Lax` refresh cookies scoped to `/api/v1/auth`.
+- Refresh-token rotation stored as SHA-256 hashes in `refresh_tokens` with **reuse detection** (replaying a revoked token revokes all active sessions for that user and logs `TOKEN_REUSE_DETECTED`).
+- Double-submit cookie CSRF (`X-XSRF-TOKEN`) enforced strictly on cookie-authenticated endpoints (`POST /refresh`, `POST /logout`).
+- Sliding-window login rate limiter keyed by IP + email returning `429 Too Many Requests`.
+- Environment-driven CORS allowlist, security headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`), and JSON `401`/`403` responses.
+- Centralized `@RestControllerAdvice` (`GlobalExceptionHandler`) preventing stack-trace leaks, plus immutable `audit_logs` recording.
+- Method-level RBAC (`@PreAuthorize`) and centralized IDOR ownership checks (`AccessControlService`).
+
+### Academic Management APIs
+- **Departments (`/api/v1/departments`):** List (`activeOnly`), lookup, admin create/update with normalized codes and `409 Conflict` duplicate guards, soft deactivation.
+- **Students (`/api/v1/students`):** Paginated search/filter/sort with allowlisted sort properties, admin account+profile creation, updates, soft deactivation (disables login and revokes refresh tokens), student self-service (`GET/PATCH /me`), and ownership-protected `GET /{id}`.
+- **Faculty (`/api/v1/faculty`):** Paginated search/filter/sort, admin CRUD, soft deactivation, profile routes (`/me`, `/me/courses`), and course assignment/unassignment with duplicate and cross-faculty checks.
+- **Courses (`/api/v1/courses`):** Paginated search/filter/sort, enriched responses (enrolled student count + assigned faculty), admin CRUD, and soft deactivation.
+
+### Academic Operations, Analytics & Auditing
+- **Enrollments (`/api/v1/enrollments`):** Duplicate-safe enrollment, status transitions (`ENROLLED`, `DROPPED`, `COMPLETED`), soft drop, and ownership-protected queries.
+- **Attendance (`/api/v1/attendance`):** Single & bulk marking with duplicate prevention (`overwriteExisting` option), `BigDecimal` percentage calculation, and `< 75%` low-attendance warning endpoints.
+- **Examinations & Marks (`/api/v1/examinations`, `/api/v1/marks`):** Exam bounds validation (`passingMarks <= maxMarks`), single & bulk marks entry, server-side 10-point CBCS grading (`O`, `A+`, `A`, `B+`, `B`, `C`, `F` using `BigDecimal`), and weighted SGPA/CGPA transcripts.
+- **Announcements (`/api/v1/announcements`):** Role-, department-, and course-scoped visibility; faculty publishing restricted to assigned courses.
+- **Documents (`/api/v1/documents`):** Local disk storage backend with UUID keys, extension/content-type allowlist, path-traversal protection, `Content-Disposition: attachment` + `X-Content-Type-Options: nosniff` downloads, and ownership checks.
+- **Dashboards (`/api/v1/dashboard/*`):** Role-specific KPI and chart summary payloads for Admin, Faculty, and Student.
+- **Reports & CSV Exports (`/api/v1/reports`):** Admin analytics and RFC-4180 CSV exports (students, attendance warnings, exam marks) with spreadsheet formula-injection neutralization.
+- **Audit Logs (`/api/v1/audit-logs`):** Paginated Admin-only reader for security and administrative events.
+
+---
+
+## Current Architecture
 
 ```mermaid
 flowchart LR
-    U[Browser / Client] --> N[Nginx Reverse Proxy]
-    N -->|Static SPA| FE[React + Vite Frontend]
-    N -->|/api/v1/*| BE[Spring Boot Modular Monolith]
-    BE -->|Spring Data JPA + Flyway| DB[(MySQL 8 / AWS RDS)]
-    BE -->|Local Dev / Presigned URLs| S3[(Local Storage / Private AWS S3)]
-    BE -->|Structured Logs| CW[AWS CloudWatch]
+    C[REST Client / Swagger UI] -->|HTTPS / Bearer JWT + XSRF Cookie| API[Spring Boot 3.5.5 Backend]
+    API -->|Spring Data JPA + Flyway| DB[(MySQL 8.0)]
+    API -->|LocalStorageService| FS[(Local Disk ./uploads)]
 ```
 
-See the full architecture breakdown, sequence diagrams, and ADRs in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Additional architecture details and database design notes are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md). *(Note: those design docs describe the full target system including planned frontend, Docker, and AWS components.)*
 
 ---
 
-## Database ER Diagram (16 Normalized Tables)
-
-```mermaid
-erDiagram
-    users ||--o{ user_roles : has
-    roles ||--o{ user_roles : assigned_to
-    users ||--o{ refresh_tokens : owns
-    users ||--o{ audit_logs : triggers
-    users ||--o| students : profile
-    users ||--o| faculty : profile
-    users ||--o{ announcements : publishes
-    users ||--o{ documents : uploads
-
-    departments ||--o{ students : contains
-    departments ||--o{ faculty : employs
-    departments ||--o{ courses : offers
-    departments ||--o{ announcements : targets
-
-    faculty ||--o{ faculty_courses : assigned
-    courses ||--o{ faculty_courses : taught_by
-
-    students ||--o{ enrollments : enrolls
-    courses ||--o{ enrollments : includes
-
-    students ||--o{ attendance : recorded_for
-    courses ||--o{ attendance : tracked_in
-    faculty ||--o{ attendance : marked_by
-
-    courses ||--o{ examinations : schedules
-    examinations ||--o{ marks : grades
-    students ||--o{ marks : scores
-    courses ||--o{ announcements : scopes
-    students ||--o{ documents : owns
-```
-
-See the complete column-level schema, constraints, indexes, and GPA/CGPA rules in [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md).
-
----
-
-## Project Structure
+## Project Directory Structure
 
 ```text
 EduCloud/
 ├── backend/
 │   ├── .mvn/wrapper/maven-wrapper.properties
-│   ├── pom.xml                                      # Spring Boot 3.5.5, Java 21 target
+│   ├── pom.xml                                  # Spring Boot 3.5.5, Java 21 target
 │   └── src/
 │       ├── main/
 │       │   ├── java/com/educloud/
 │       │   │   ├── EduCloudApplication.java
-│       │   │   ├── audit/                           # AuditLogService (security & admin events)
-│       │   │   ├── config/                          # SecurityConfig, OpenApiConfig, EduCloudProperties
-│       │   │   ├── controller/                      # 14 REST controllers (Auth, Academic, Ops, Dashboards, Reports, Audit)
-│       │   │   ├── dto/                             # auth, common, academic, ops, dashboard & audit DTOs
-│       │   │   ├── entity/                          # 15 JPA entities + 10 domain enums
-│       │   │   ├── exception/                       # Custom exceptions & GlobalExceptionHandler
-│       │   │   ├── mapper/                          # Department, Student, Faculty & Course DTO mappers
-│       │   │   ├── repository/                      # 15 Spring Data JPA repositories
-│       │   │   ├── security/                        # JWT, filter, cookies, rate limiter, CSRF, AccessControlService
-│       │   │   ├── service/                         # Core domain, CBCS grading, analytics & CSV services
-│       │   │   ├── storage/                         # StorageService (LocalStorageService + S3StorageService adapter)
-│       │   │   └── util/                            # TokenHashUtil, ClientIpUtil, PaginationUtil, CsvUtil
+│       │   │   ├── audit/                       # AuditLogService
+│       │   │   ├── config/                      # SecurityConfig, OpenApiConfig, EduCloudProperties
+│       │   │   ├── controller/                  # 14 REST controllers (/api/v1/*)
+│       │   │   ├── dto/                         # Request/response records
+│       │   │   ├── entity/                      # 15 JPA entities + 10 domain enums
+│       │   │   ├── exception/                   # Custom exceptions & GlobalExceptionHandler
+│       │   │   ├── mapper/                      # Entity-to-DTO mappers
+│       │   │   ├── repository/                  # 15 Spring Data JPA repositories
+│       │   │   ├── security/                    # JWT, CSRF, rate limiter, AccessControlService
+│       │   │   ├── service/                     # Domain, CBCS grading, analytics & CSV services
+│       │   │   ├── storage/                     # StorageService (LocalStorageService + S3 stub)
+│       │   │   └── util/                        # TokenHashUtil, ClientIpUtil, PaginationUtil, CsvUtil
 │       │   └── resources/
-│       │       ├── application.yml                  # Shared config (ddl-auto=validate)
-│       │       ├── application-dev.yml              # Dev profile (enables db/dev seed data)
-│       │       ├── application-prod.yml             # Prod profile (excludes db/dev)
+│       │       ├── application.yml              # Shared config (no default active profile)
+│       │       ├── application-dev.yml          # Dev profile (mandatory env vars for creds/JWT)
+│       │       ├── application-prod.yml         # Prod profile (excludes db/dev, Swagger off)
 │       │       └── db/
 │       │           ├── migration/
-│       │           │   ├── V1__init_schema.sql      # All 16 MySQL 8 tables, FKs, checks, indexes
-│       │           │   ├── V2__seed_roles.sql       # Reference roles (ADMIN, FACULTY, STUDENT)
-│       │           │   └── V3__widen_grade_point_precision.sql # DECIMAL(4,2) for 10.00 'O' grade
+│       │           │   ├── V1__init_schema.sql  # 16 normalized MySQL 8 tables
+│       │           │   ├── V2__seed_roles.sql   # Core RBAC roles
+│       │           │   └── V3__widen_grade_point_precision.sql
 │       │           └── dev/
-│       │               └── V99__seed_dev_data.sql   # Dev-only fictional data & 3 demo accounts
+│       │               └── V99__seed_dev_data.sql  # Dev-only fictional dataset
 │       └── test/
 │           ├── java/com/educloud/
-│           │   ├── controller/                      # Management & Operations MockMvc integration tests
-│           │   ├── repository/EduCloudRepositoryTest.java
-│           │   ├── security/                        # JWT, rate limiter & Auth MockMvc tests
-│           │   └── service/                         # GradeCalculationServiceTest
-│           └── resources/application-test.yml       # H2 MySQL-mode test config
-├── frontend/                                        # Planned: Day 6-7 (React + Vite + Tailwind)
+│           │   ├── controller/                  # Management & Operations MockMvc tests
+│           │   ├── repository/                  # JPA repository & constraint tests
+│           │   ├── security/                    # JWT, rate limiter & Auth MockMvc tests
+│           │   └── service/                     # GradeCalculationService unit tests
+│           └── resources/application-test.yml   # Isolated H2 MySQL-mode test config
 ├── docs/
-│   ├── ARCHITECTURE.md                              # System design, flows, ADRs & security blueprint
-│   └── DATABASE_DESIGN.md                           # ER diagram, data dictionary & grading rules
-├── .env.example                                     # Environment variables template (no secrets)
-├── .gitignore
-├── TASKS.md                                         # 10-day module tracker
+│   ├── ARCHITECTURE.md                          # Target architecture & ADRs
+│   └── DATABASE_DESIGN.md                       # Schema documentation & CBCS grading policy
+├── .env.example                                 # Safe environment variable template
+├── .gitignore                                   # Secret & build artifact exclusions
+├── .gitleaks.toml                               # Local secret-scanning ruleset
+├── TASKS.md                                     # Daily module tracker
 └── README.md
 ```
 
-*(Additional folders — `backend/src/main/java/com/educloud/*`, `frontend/src/*`, `nginx/`, `.github/workflows/`, `postman/` — are added progressively as each daily module is delivered.)*
-
 ---
 
-## Local Development Setup (Windows PowerShell)
+## Local Installation & Secure Environment Setup (Windows PowerShell)
 
-### 1. Clone the Repository
+### Prerequisites
+- **Java 21+** (developed/tested locally with JDK 25 targeting Java 21 bytecode)
+- **Maven 3.9+**
+- **MySQL 8.0**
+
+### 1. Clone and Configure Environment Variables
 
 ```powershell
 git clone https://github.com/keerthana2k7/EduCloud.git
 cd EduCloud
-```
-
-### 2. Configure Environment Variables
-
-```powershell
 Copy-Item .env.example .env
-# Edit .env and fill in strong local values for DB_PASSWORD and JWT_SECRET.
 ```
 
-Generate a secure Base64 256-bit `JWT_SECRET` in PowerShell:
+Generate a fresh Base64-encoded 256-bit `JWT_SECRET` (never reuse committed or sample keys):
 
 ```powershell
 [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
 ```
 
-### 3. Apply Database Schema (Preview — Module 1)
-
-With MySQL 8 running locally (automatic via Flyway starting in Module 2):
+Set the mandatory environment variables in your shell session before starting the backend (missing `DB_USERNAME`, `DB_PASSWORD`, or `JWT_SECRET` causes startup to fail safely):
 
 ```powershell
-mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS educloud CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-Get-Content backend/src/main/resources/db/migration/V1__init_schema.sql | mysql -u root -p educloud
-Get-Content backend/src/main/resources/db/migration/V2__seed_roles.sql | mysql -u root -p educloud
+$env:SPRING_PROFILES_ACTIVE = "dev"
+$env:DB_URL = "jdbc:mysql://localhost:3306/educloud?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+$env:DB_USERNAME = "<your_mysql_user>"
+$env:DB_PASSWORD = "<your_strong_mysql_password>"
+$env:JWT_SECRET = "<your_generated_base64_secret>"
 ```
 
-### 4. Development Demo Credentials (`dev` Profile Only)
+### 2. Database Setup (MySQL 8.0)
 
-| Role | Email | Password |
-|------|-------|----------|
-| Administrator | `admin@educloud.dev` | `REDACTED_DEMO_CREDENTIAL` |
-| Faculty | `faculty@educloud.dev` | `REDACTED_DEMO_CREDENTIAL` |
-| Student | `student@educloud.dev` | `REDACTED_DEMO_CREDENTIAL` |
+Create an empty database using a least-privilege application account (do **not** run the app as MySQL `root`):
 
-> **Security Note:** These accounts exist strictly in `db/dev/V99__seed_dev_data.sql`, which is excluded from `application-prod.yml`.
+```sql
+CREATE DATABASE educloud CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'educloud_user'@'localhost' IDENTIFIED BY '<strong_password>';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES
+  ON educloud.* TO 'educloud_user'@'localhost';
+FLUSH PRIVILEGES;
+```
 
-### 5. Run Backend Tests
+Flyway runs `V1__init_schema.sql`, `V2__seed_roles.sql`, and `V3__widen_grade_point_precision.sql` automatically on startup. When `SPRING_PROFILES_ACTIVE=dev`, `db/dev/V99__seed_dev_data.sql` also loads fictional sample data (excluded from `prod`).
+
+### 3. Run the Backend
+
+```powershell
+cd backend
+mvn spring-boot:run
+```
+
+> **Security Note:** Never store real passwords, database credentials, or JWT secrets in `application*.yml`, `README.md`, or Git commits. `application.yml` intentionally sets **no default active profile** so production deployments must explicitly set `SPRING_PROFILES_ACTIVE=prod`.
+
+---
+
+## API Documentation
+
+When running in `dev` profile (or with `SWAGGER_ENABLED=true`):
+- **Swagger UI:** `http://localhost:8080/swagger-ui.html`
+- **OpenAPI JSON:** `http://localhost:8080/v3/api-docs`
+- **Health Check:** `http://localhost:8080/actuator/health`
+
+In `prod` profile, Swagger/OpenAPI endpoints are **disabled by default** (`SWAGGER_ENABLED=false`).
+
+### Core Endpoint Groups
+| Prefix | Purpose |
+|--------|---------|
+| `/api/v1/auth/*` | CSRF cookie, login, rotating refresh, logout, `/me`, change-password |
+| `/api/v1/departments` | Department CRUD & soft deactivation |
+| `/api/v1/students` | Paginated directory, self-profile (`/me`), ownership-protected reads |
+| `/api/v1/faculty` | Paginated directory, profiles, course assignments |
+| `/api/v1/courses` | Course catalog CRUD with enrolled count & assigned faculty |
+| `/api/v1/enrollments` | Duplicate-safe course enrollments & status updates |
+| `/api/v1/attendance` | Single/bulk marking, summaries, `< 75%` warnings |
+| `/api/v1/examinations` & `/api/v1/marks` | Assessments, CBCS grading, SGPA/CGPA transcripts |
+| `/api/v1/announcements` | Role/department/course-scoped notices |
+| `/api/v1/documents` | Validated upload/download/delete (local disk in dev) |
+| `/api/v1/dashboard/*` | Admin, Faculty & Student dashboard KPIs |
+| `/api/v1/reports/*` | Analytics & formula-safe CSV exports |
+| `/api/v1/audit-logs` | Admin-only paginated audit trail |
+
+---
+
+## Testing Instructions
+
+Run the automated backend test suite (uses H2 in-memory MySQL compatibility mode — no local MySQL required):
 
 ```powershell
 cd backend
 mvn test
 ```
 
-> **Note:** React + Vite + Tailwind frontend (`npm run dev`), Docker Compose (`docker compose up --build`), and AWS CI/CD docs will be added in Modules 6–10 respectively.
+> **JDK 25 Note:** On JDK 25, passing `-DargLine="-javaagent:<path-to-mockito-core-5.17.0.jar>"` avoids Mockito dynamic self-attach stalls/warnings.
+
+Latest verified test run: **`22/22` passed** (`0` failures, `0` errors) across:
+- `AcademicManagementIntegrationTest` (`4/4`)
+- `AcademicOperationsIntegrationTest` (`3/3`)
+- `AuthSecurityIntegrationTest` (`4/4`)
+- `EduCloudRepositoryTest` (`4/4`)
+- `JwtTokenProviderTest` (`3/3`)
+- `LoginRateLimiterTest` (`1/1`)
+- `GradeCalculationServiceTest` (`3/3`)
+
+### Local Secret Scanning
+
+If `gitleaks` is installed:
+
+```powershell
+gitleaks detect --source . --config .gitleaks.toml --redact
+```
+
+A local `.git/hooks/pre-commit` hook is also configured to block accidental commits of secret files (`.env`, `.pem`, `.key`, `credentials.json`) or credential patterns.
 
 ---
 
-## Security Highlights
+## Planned Enhancements
 
-- Zero secrets, passwords, API keys, or JWT keys committed to Git (`.env` is gitignored).
-- Demo seed accounts will live strictly under the `dev` profile — **never** enabled in `prod`.
-- Strict MySQL 8 `CHECK`, `UNIQUE`, and `FOREIGN KEY` constraints enforce integrity even outside the app layer.
-- Private S3 bucket access via short-lived presigned URLs only (no public student documents).
-
----
-
-## Screenshots
-
-*Screenshots of the working Landing Page, Admin Dashboard, Faculty Attendance Console, and Student Performance Portal will be added once the Frontend Integration module (Day 7) is complete.*
-
----
-
-## Documentation Index
-
-- [System Architecture](docs/ARCHITECTURE.md)
-- [Database Design & Grading Policy](docs/DATABASE_DESIGN.md)
-- [Task & Daily Module Tracker](TASKS.md)
-- *Planned (Module 10):* `API_DOCUMENTATION.md`, `AWS_DEPLOYMENT.md`, `TESTING.md`, `LEARNING_GUIDE.md`, `INTERVIEW_PREPARATION.md`
-
----
-
-## Future Enhancements
-
-- Email notifications (AWS SES) for low-attendance alerts and grade releases.
-- PDF academic transcript generation server-side.
-- Timetable & class scheduling module.
-- Multi-institution (multi-tenant) support.
-- Prometheus/Grafana or enhanced CloudWatch custom business metrics.
-
----
-
-## License
-
-Built for educational and portfolio demonstration purposes.
+The following roadmap items are **NOT yet implemented**:
+- **Frontend (Modules 6–7):** React + Vite + Tailwind CSS SPA with role dashboards, Axios silent-refresh interceptors, and charts.
+- **Containerization (Module 8):** Backend/frontend multi-stage `Dockerfile`s, `nginx/nginx.conf`, and `docker-compose.yml`.
+- **QA & Security Hardening (Module 9):** Testcontainers MySQL integration tests, frontend Vitest suite, magic-byte file verification, distributed rate limiting (Redis), and dependency CVE scanning.
+- **Cloud Deployment & CI/CD (Module 10):** AWS S3 SDK v2 wiring (`S3StorageService` with IAM Instance Profile / default credential chain), EC2 + RDS MySQL + private S3 + CloudWatch deployment, GitHub Actions CI/CD, and Postman collection.

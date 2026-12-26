@@ -30,6 +30,11 @@ educloud:
   jwt:
     # Mandatory environment variable in production (never set a default here).
     secret: ${JWT_SECRET}
+  storage:
+    type: ${STORAGE_TYPE:s3}
+    s3-bucket: ${AWS_S3_BUCKET:}
+    s3-region: ${AWS_REGION:ap-south-1}
+    presigned-url-minutes: ${AWS_S3_PRESIGNED_URL_EXPIRATION_MINUTES:15}
   cookie:
     secure: ${COOKIE_SECURE:true}
     same-site: ${COOKIE_SAME_SITE:Lax}

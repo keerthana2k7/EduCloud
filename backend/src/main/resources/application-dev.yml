@@ -21,11 +21,11 @@ spring:
 management:
   endpoint:
     health:
-      show-details: always
+      show-details: when_authorized
 
 educloud:
   jwt:
-    # Dev-only fallback key (256-bit Base64). ALWAYS override via JWT_SECRET env var!
+    # Mandatory environment variable — never fall back to a committed signing key.
     secret: ${JWT_SECRET}
   cookie:
     secure: ${COOKIE_SECURE:false}
