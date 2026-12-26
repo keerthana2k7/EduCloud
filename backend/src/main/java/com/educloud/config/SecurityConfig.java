@@ -2,6 +2,8 @@ package com.educloud.config;
 
 import com.educloud.security.JwtAuthenticationFilter;
 import com.educloud.security.RestSecurityErrorHandler;
+import com.educloud.util.ClientIpUtil;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +18,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -45,13 +48,17 @@ public class SecurityConfig {
     private final EduCloudProperties properties;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final RestSecurityErrorHandler securityErrorHandler;
+    private final boolean swaggerEnabled;
 
     public SecurityConfig(EduCloudProperties properties,
                           JwtAuthenticationFilter jwtAuthenticationFilter,
-                          RestSecurityErrorHandler securityErrorHandler) {
+                          RestSecurityErrorHandler securityErrorHandler,
+                          @Value("${springdoc.swagger-ui.enabled:true}") boolean swaggerEnabled) {
         this.properties = properties;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.securityErrorHandler = securityErrorHandler;
+        this.swaggerEnabled = swaggerEnabled;
+        ClientIpUtil.configureTrustProxyHeaders(properties.getSecurity().isTrustProxyHeaders());
     }
 
     @Bean
@@ -87,18 +94,23 @@ public class SecurityConfig {
                         .xssProtection(xss -> xss.headerValue(XXssProtectionHeaderWriter.HeaderValue.ENABLED_MODE_BLOCK))
                         .contentTypeOptions(opt -> {})
                         .frameOptions(frame -> frame.deny())
+                        .referrerPolicy(ref -> ref.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .permissionsPolicyHeader(perm -> perm.policy("camera=(), microphone=(), geolocation=()"))
+                        .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000))
                 )
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/v1/auth/login",
-                                "/api/v1/auth/refresh",
-                                "/api/v1/auth/logout"
-                        ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
-                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .anyRequest().authenticated()
-                )
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers(HttpMethod.POST,
+                                    "/api/v1/auth/login",
+                                    "/api/v1/auth/refresh",
+                                    "/api/v1/auth/logout"
+                            ).permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
+                            .requestMatchers("/actuator/health", "/actuator/info").permitAll();
+                    if (swaggerEnabled) {
+                        auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
+                    }
+                    auth.anyRequest().authenticated();
+                })
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

@@ -15,6 +15,7 @@ public class EduCloudProperties {
     private Cookie cookie = new Cookie();
     private RateLimit rateLimit = new RateLimit();
     private Storage storage = new Storage();
+    private Security security = new Security();
 
     public Cors getCors() {
         return cors;
@@ -54,6 +55,14 @@ public class EduCloudProperties {
 
     public void setStorage(Storage storage) {
         this.storage = storage;
+    }
+
+    public Security getSecurity() {
+        return security;
+    }
+
+    public void setSecurity(Security security) {
+        this.security = security;
     }
 
     public static class Cors {
@@ -221,6 +230,18 @@ public class EduCloudProperties {
 
         public void setPresignedUrlMinutes(int presignedUrlMinutes) {
             this.presignedUrlMinutes = presignedUrlMinutes;
+        }
+    }
+
+    public static class Security {
+        private boolean trustProxyHeaders = false;
+
+        public boolean isTrustProxyHeaders() {
+            return trustProxyHeaders;
+        }
+
+        public void setTrustProxyHeaders(boolean trustProxyHeaders) {
+            this.trustProxyHeaders = trustProxyHeaders;
         }
     }
 }

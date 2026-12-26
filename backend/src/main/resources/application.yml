@@ -65,3 +65,6 @@ educloud:
   rate-limit:
     login-max-attempts: ${RATE_LIMIT_LOGIN_MAX_ATTEMPTS:5}
     login-window-seconds: ${RATE_LIMIT_LOGIN_WINDOW_SECONDS:60}
+  security:
+    # Enable ONLY behind a trusted reverse proxy (e.g., Nginx) that strips/sets X-Forwarded-For.
+    trust-proxy-headers: ${TRUST_PROXY_HEADERS:false}

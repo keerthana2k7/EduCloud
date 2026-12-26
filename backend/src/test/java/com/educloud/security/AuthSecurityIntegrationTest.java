@@ -46,8 +46,16 @@ class AuthSecurityIntegrationTest {
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private LoginRateLimiter loginRateLimiter;
 
+    private String adminPass;
+    private String inactivePass;
+    private String rotatedPass;
+
     @BeforeEach
     void setUp() {
+        adminPass = "Aa1!" + java.util.UUID.randomUUID();
+        inactivePass = "Bb2!" + java.util.UUID.randomUUID();
+        rotatedPass = "Cc3!" + java.util.UUID.randomUUID();
+
         auditLogRepository.deleteAll();
         refreshTokenRepository.deleteAll();
         userRepository.deleteAll();
@@ -55,12 +63,12 @@ class AuthSecurityIntegrationTest {
 
         Role adminRole = roleRepository.save(new Role(RoleName.ROLE_ADMIN, "Admin"));
 
-        User admin = new User("admin@educloud.dev", passwordEncoder.encode("REDACTED_DEMO_CREDENTIAL"), "Admin User");
+        User admin = new User("admin@educloud.dev", passwordEncoder.encode(adminPass), "Admin User");
         admin.setRoles(Set.of(adminRole));
         admin.setActive(true);
         userRepository.save(admin);
 
-        User inactive = new User("disabled@educloud.dev", passwordEncoder.encode("REDACTED_TEST_CREDENTIAL"), "Disabled User");
+        User inactive = new User("disabled@educloud.dev", passwordEncoder.encode(inactivePass), "Disabled User");
         inactive.setRoles(Set.of(adminRole));
         inactive.setActive(false);
         userRepository.save(inactive);
@@ -92,7 +100,7 @@ class AuthSecurityIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "admin@educloud.dev",
-                                "password", "REDACTED_DEMO_CREDENTIAL"
+                                "password", adminPass
                         ))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
@@ -171,14 +179,14 @@ class AuthSecurityIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "disabled@educloud.dev",
-                                "password", "REDACTED_TEST_CREDENTIAL"
+                                "password", inactivePass
                         ))))
                 .andExpect(status().isUnauthorized());
 
         // 5 failed attempts -> 6th returns 429 Too Many Requests
         String badBody = objectMapper.writeValueAsString(Map.of(
                 "email", "admin@educloud.dev",
-                "password", "REDACTED_TEST_CREDENTIAL"
+                "password", "wrong-" + java.util.UUID.randomUUID()
         ));
         for (int i = 0; i < 5; i++) {
             mockMvc.perform(post("/api/v1/auth/login")
@@ -199,7 +207,7 @@ class AuthSecurityIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "admin@educloud.dev",
-                                "password", "REDACTED_DEMO_CREDENTIAL"
+                                "password", adminPass
                         ))))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -211,7 +219,7 @@ class AuthSecurityIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "currentPassword", "REDACTED_DEMO_CREDENTIAL",
+                                "currentPassword", adminPass,
                                 "newPassword", "weak"
                         ))))
                 .andExpect(status().isBadRequest())
@@ -222,8 +230,8 @@ class AuthSecurityIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "currentPassword", "REDACTED_DEMO_CREDENTIAL",
-                                "newPassword", "REDACTED_TEST_CREDENTIAL"
+                                "currentPassword", adminPass,
+                                "newPassword", rotatedPass
                         ))))
                 .andExpect(status().isOk());
 
@@ -234,7 +242,7 @@ class AuthSecurityIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "admin@educloud.dev",
-                                "password", "REDACTED_TEST_CREDENTIAL"
+                                "password", rotatedPass
                         ))))
                 .andExpect(status().isOk());
     }
@@ -246,7 +254,7 @@ class AuthSecurityIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "admin@educloud.dev",
-                                "password", "REDACTED_DEMO_CREDENTIAL"
+                                "password", adminPass
                         ))))
                 .andExpect(status().isOk())
                 .andReturn();

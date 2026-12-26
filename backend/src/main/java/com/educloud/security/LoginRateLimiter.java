@@ -7,17 +7,21 @@ import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * In-memory sliding-window login rate limiter keyed by client IP and email.
- * Protects against brute-force password guessing attacks.
+ * Includes bounded capacity and expired-entry eviction to prevent memory exhaustion
+ * under high-cardinality brute-force sprays.
  *
  * <p>Note: For multi-instance horizontal scaling in production, swap the backing
- * map for Redis or AWS API Gateway throttling rules.
+ * store for Redis or AWS API Gateway throttling rules.
  */
 @Component
 public class LoginRateLimiter {
+
+    static final int MAX_TRACKED_KEYS = 10_000;
 
     private final int maxAttempts;
     private final long windowSeconds;
@@ -36,14 +40,25 @@ public class LoginRateLimiter {
         }
         synchronized (timestamps) {
             pruneOld(timestamps, Instant.now());
+            if (timestamps.isEmpty()) {
+                attempts.remove(key, timestamps);
+                return false;
+            }
             return timestamps.size() >= maxAttempts;
         }
     }
 
     public void recordFailure(String ipAddress, String email) {
+        Instant now = Instant.now();
+        if (attempts.size() >= MAX_TRACKED_KEYS) {
+            evictExpired(now);
+            // If map is still saturated with active keys, drop oldest-seen key to bound heap usage.
+            if (attempts.size() >= MAX_TRACKED_KEYS) {
+                attempts.keySet().stream().findFirst().ifPresent(attempts::remove);
+            }
+        }
         String key = buildKey(ipAddress, email);
         Deque<Instant> timestamps = attempts.computeIfAbsent(key, k -> new ArrayDeque<>());
-        Instant now = Instant.now();
         synchronized (timestamps) {
             pruneOld(timestamps, now);
             timestamps.addLast(now);
@@ -52,6 +67,22 @@ public class LoginRateLimiter {
 
     public void reset(String ipAddress, String email) {
         attempts.remove(buildKey(ipAddress, email));
+    }
+
+    int trackedKeyCount() {
+        return attempts.size();
+    }
+
+    private void evictExpired(Instant now) {
+        for (Map.Entry<String, Deque<Instant>> entry : attempts.entrySet()) {
+            Deque<Instant> deque = entry.getValue();
+            synchronized (deque) {
+                pruneOld(deque, now);
+                if (deque.isEmpty()) {
+                    attempts.remove(entry.getKey(), deque);
+                }
+            }
+        }
     }
 
     private void pruneOld(Deque<Instant> timestamps, Instant now) {

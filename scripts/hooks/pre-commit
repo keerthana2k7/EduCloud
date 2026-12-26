@@ -1,0 +1,38 @@
+#!/bin/sh
+# EduCloud version-controlled pre-commit secret-leak guard.
+# Install with: ./scripts/install-hooks.ps1 (Windows) or ./scripts/install-hooks.sh (Linux/macOS)
+# Never prints matched secret values.
+
+set -u
+
+# 1. Block sensitive filenames from being staged
+FORBIDDEN=$(git diff --cached --name-only | grep -E '(^|/)(\.env(\..+)?|credentials\.json|.*\.(pem|key|jks|p12|pfx|keystore)|application-local\.(yml|properties)|application-secrets\.yml)$' | grep -v '\.env\.example$' || true)
+if [ -n "$FORBIDDEN" ]; then
+  echo "[pre-commit] BLOCKED: sensitive file(s) staged:" >&2
+  echo "$FORBIDDEN" >&2
+  exit 1
+fi
+
+# 2. Prefer Gitleaks when installed
+if command -v gitleaks >/dev/null 2>&1; then
+  if [ -f .gitleaks.toml ]; then
+    gitleaks protect --staged --config .gitleaks.toml --redact --no-banner || exit 1
+  else
+    gitleaks protect --staged --redact --no-banner || exit 1
+  fi
+  exit 0
+fi
+
+# 3. Fallback safe scan via awk (prints file + rule name only, never line text)
+git diff --cached --unified=0 --no-color -- . ':!.gitleaks.toml' | awk '
+  /^\+\+\+ b\// { file = substr($0, 7); next }
+  /^\+[^+]/ {
+    if ($0 ~ /(AKIA|ASIA)[0-9A-Z]{16}/) { print "[pre-commit] BLOCKED: potential AWS key in " file > "/dev/stderr"; fail = 1 }
+    else if ($0 ~ /-----BEGIN (RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/) { print "[pre-commit] BLOCKED: private key block in " file > "/dev/stderr"; fail = 1 }
+    else if ($0 ~ /(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{82}|xox[baprs]-[0-9A-Za-z-]{10,}|AIza[0-9A-Za-z_-]{35})/) { print "[pre-commit] BLOCKED: API/cloud token in " file > "/dev/stderr"; fail = 1 }
+    else if ($0 ~ /\$\{[A-Z0-9_]*(PASSWORD|SECRET|API_KEY|ACCESS_KEY|TOKEN)[A-Z0-9_]*:[^}]+\}/) { print "[pre-commit] BLOCKED: hardcoded Spring secret fallback in " file > "/dev/stderr"; fail = 1 }
+    else if ($0 ~ /(Admin|Faculty|Student)@123/) { print "[pre-commit] BLOCKED: plaintext demo password literal in " file > "/dev/stderr"; fail = 1 }
+    else if ($0 ~ /jdbc:[a-z0-9+]+:\/\/[^[:space:]"'\'']*(password|user)=/) { print "[pre-commit] BLOCKED: JDBC URL with embedded credentials in " file > "/dev/stderr"; fail = 1 }
+  }
+  END { exit fail }
+'

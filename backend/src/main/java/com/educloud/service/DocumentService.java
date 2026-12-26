@@ -21,6 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -204,6 +207,52 @@ public class DocumentService {
         if (ct != null && !ct.isBlank() && !ALLOWED_CONTENT_TYPES.contains(ct.toLowerCase(Locale.ROOT))) {
             throw new BadRequestException("Unsupported content type: " + ct);
         }
+        validateMagicBytes(file, ext);
+    }
+
+    private void validateMagicBytes(MultipartFile file, String ext) {
+        byte[] header = new byte[16];
+        int bytesRead;
+        try (InputStream in = file.getInputStream()) {
+            bytesRead = in.read(header);
+        } catch (IOException ex) {
+            throw new BadRequestException("Unable to read uploaded file content.");
+        }
+        if (bytesRead <= 0) {
+            throw new BadRequestException("Uploaded file must not be empty.");
+        }
+        boolean valid = switch (ext) {
+            case "pdf" -> bytesRead >= 4
+                    && header[0] == 0x25 && header[1] == 0x50 && header[2] == 0x44 && header[3] == 0x46; // %PDF
+            case "png" -> bytesRead >= 8
+                    && (header[0] & 0xFF) == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47
+                    && header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A;
+            case "jpg", "jpeg" -> bytesRead >= 3
+                    && (header[0] & 0xFF) == 0xFF && (header[1] & 0xFF) == 0xD8 && (header[2] & 0xFF) == 0xFF;
+            case "webp" -> bytesRead >= 12
+                    && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F'
+                    && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P';
+            case "doc" -> bytesRead >= 4
+                    && (header[0] & 0xFF) == 0xD0 && (header[1] & 0xFF) == 0xCF
+                    && (header[2] & 0xFF) == 0x11 && (header[3] & 0xFF) == 0xE0; // OLE2
+            case "docx" -> bytesRead >= 4
+                    && header[0] == 0x50 && header[1] == 0x4B && header[2] == 0x03 && header[3] == 0x04; // ZIP
+            case "txt" -> isSafePlainText(header, bytesRead);
+            default -> false;
+        };
+        if (!valid) {
+            throw new BadRequestException("File content signature does not match ." + ext + " extension.");
+        }
+    }
+
+    private boolean isSafePlainText(byte[] header, int bytesRead) {
+        for (int i = 0; i < bytesRead; i++) {
+            if (header[i] == 0x00) {
+                return false; // Reject binary disguised as .txt
+            }
+        }
+        String preview = new String(header, 0, bytesRead, StandardCharsets.UTF_8).trim().toLowerCase(Locale.ROOT);
+        return !preview.startsWith("<script") && !preview.startsWith("<!doctype") && !preview.startsWith("<html");
     }
 
     private String sanitizeFilename(String original) {
