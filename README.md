@@ -1,6 +1,6 @@
 # EduCloud — Cloud-Based Student Management System
 
-![Status](https://img.shields.io/badge/Status-Modules%201%E2%80%936%20Complete-indigo)
+![Status](https://img.shields.io/badge/Status-Modules%201%E2%80%937%20Complete-indigo)
 ![Java](https://img.shields.io/badge/Java-21%20target-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-18.3.1%20%2F%20Vite%206-61DAFB?logo=react&logoColor=0f1e3d)
@@ -11,7 +11,7 @@
 
 It centralizes institutional operations—student/faculty directories, enrollments, attendance tracking, examinations, weighted CBCS grading, announcements, documents, dashboards, CSV reporting, and immutable security audit logs—across three roles: **Administrator**, **Faculty**, and **Student**.
 
-> **Project Status:** Modules **1–6** of a 10-module roadmap are implemented in this repository (complete REST API + frontend foundation, authentication, layout, and role dashboards). **Module 7 operational UI pages, Docker/Nginx/Compose, Testcontainers/Vitest suites, deployment CI/CD, and AWS cloud infrastructure (EC2, RDS, S3, CloudWatch) are pending.** See [Implementation Status Matrix](#implementation-status-matrix) and [TASKS.md](TASKS.md).
+> **Project Status:** Modules **1–7** of a 10-module roadmap are implemented in this repository (complete REST API + full React frontend across Admin, Faculty, and Student workspaces). **Docker/Nginx/Compose, Testcontainers/Vitest suites, deployment CI/CD, and AWS cloud infrastructure (EC2, RDS, S3, CloudWatch) are pending.** See [Implementation Status Matrix](#implementation-status-matrix) and [TASKS.md](TASKS.md).
 
 ---
 
@@ -43,9 +43,8 @@ Exact versions verified from [`backend/pom.xml`](backend/pom.xml), [`frontend/pa
 | Announcements, documents (local disk), dashboards, CSV & audit logs | **Implemented** | Magic-byte upload validation, attachment downloads, formula-safe RFC-4180 CSV exports |
 | Frontend foundation, auth flow, public pages & role dashboards | **Implemented** | Landing, Login, 403/404, light/dark mode, collapsible sidebar, Admin/Faculty/Student dashboards with Recharts |
 | Cloud file storage (`S3StorageService`) | **Partially Implemented** | Interface and conditional adapter class exist; AWS SDK v2 client/presigner is not wired yet |
-| Frontend operational CRUD & detail pages | **Partially Implemented** | Sidebar routes exist and render Module 7 preview views with backend endpoint hints |
+| Frontend operational CRUD & detail pages | **Implemented** | All Admin (12), Faculty (9), and Student (8) pages wired to live APIs, including bulk attendance/marks, CSV downloads, documents & printable transcript |
 | Automated security workflow (`.github/workflows/security-scan.yml`) | **Partially Implemented** | Committed workflow for Gitleaks, `mvn -B test`, and **report-only** OWASP Dependency-Check (`continue-on-error: true`); draft header remains |
-| Full frontend CRUD/detail pages (Module 7) | **Planned / Pending** | Directories, attendance grid, marks entry UI, CSV download UI, printable transcript |
 | Docker, Nginx & `docker-compose.yml` (Module 8) | **Planned / Pending** | No `Dockerfile`, `nginx.conf`, or Compose manifest exists yet |
 | Expanded QA — Testcontainers & Vitest (Module 9) | **Planned / Pending** | Current tests run against H2 MySQL-mode; no frontend test suite yet |
 | AWS Deployment (EC2, RDS, S3, CloudWatch), Deploy CI/CD & Postman (Module 10) | **Planned / Pending** | Architecture designed in `docs/`; no cloud resources or deployment pipelines exist yet |
@@ -301,7 +300,6 @@ The test suite contains **29 JUnit 5 `@Test` methods** across 8 classes:
 
 ## Roadmap (Remaining Modules)
 
-- **Module 7 — Full Frontend Integration:** Complete Admin, Faculty, and Student CRUD views, bulk attendance grid, marks entry forms, CSV download controls, and printable transcripts.
 - **Module 8 — Containerization:** Backend/frontend multi-stage `Dockerfile`s, `nginx/nginx.conf`, and `docker-compose.yml` with MySQL 8 and health checks.
 - **Module 9 — QA & Hardening:** Testcontainers MySQL integration tests, Vitest + React Testing Library frontend tests, and distributed rate limiting evaluation.
 - **Module 10 — Cloud Deployment & Final Docs:** Wire AWS SDK v2 into `S3StorageService` (EC2 IAM Instance Profile), deploy to EC2 + private RDS MySQL + private S3 + CloudWatch, add manual-approval GitHub Actions deploy pipeline, Postman collection, and final guides.

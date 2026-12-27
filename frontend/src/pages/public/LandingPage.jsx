@@ -126,7 +126,7 @@ export function LandingPage() {
           <div className="space-y-7 lg:col-span-7">
             <Badge tone="brand" className="px-3 py-1 text-xs">
               <Layers className="h-3.5 w-3.5" />
-              Module 6 · React + Vite + Spring Boot 3.5
+              Module 7 · Full-Stack React + Spring Boot 3.5
             </Badge>
 
             <h1 className="text-4xl font-extrabold tracking-tight text-navy-900 dark:text-white sm:text-5xl lg:text-6xl">

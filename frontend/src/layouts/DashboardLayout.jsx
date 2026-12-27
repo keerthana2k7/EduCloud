@@ -123,16 +123,7 @@ export function DashboardLayout() {
                         }
                       >
                         <Icon className="h-4 w-4 shrink-0" />
-                        {!collapsed && (
-                          <>
-                            <span className="truncate">{item.label}</span>
-                            {item.phase === 7 && (
-                              <span className="ml-auto rounded-md bg-white/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-slate-300/80">
-                                M7
-                              </span>
-                            )}
-                          </>
-                        )}
+                        {!collapsed && <span className="truncate">{item.label}</span>}
                       </NavLink>
                     </li>
                   );
@@ -195,7 +186,7 @@ export function DashboardLayout() {
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'hidden shrink-0 border-r border-slate-800/40 transition-all duration-200 lg:sticky lg:top-0 lg:block lg:h-screen',
+          'no-print hidden shrink-0 border-r border-slate-800/40 transition-all duration-200 lg:sticky lg:top-0 lg:block lg:h-screen',
           sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
         )}
       >
@@ -218,7 +209,7 @@ export function DashboardLayout() {
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md dark:border-slate-800/80 dark:bg-surface-dark/85 sm:px-6">
+        <header className="no-print sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md dark:border-slate-800/80 dark:bg-surface-dark/85 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             {/* Mobile menu toggle */}
             <button
@@ -288,7 +279,7 @@ export function DashboardLayout() {
 
         {/* Must Change Password Banner */}
         {user?.mustChangePassword && (
-          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 dark:border-amber-500/30 dark:bg-amber-950/30 sm:px-6">
+          <div className="no-print border-b border-amber-200 bg-amber-50 px-4 py-2.5 dark:border-amber-500/30 dark:bg-amber-950/30 sm:px-6">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
