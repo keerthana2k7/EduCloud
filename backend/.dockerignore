@@ -1,0 +1,14 @@
+target/
+uploads/
+.env
+.env.*
+*.log
+*.class
+.git
+.gitignore
+.idea
+*.iml
+.vscode
+src/test/
+surefire-reports/
+failsafe-reports/

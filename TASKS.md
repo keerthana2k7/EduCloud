@@ -17,7 +17,7 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 | Day 5 | **Phase 5:** Enrollment, Attendance, Exams, Marks, Announcements, Documents & Reports | `main` (`feat(module-5): ...`) | Completed | 2026-12-26 |
 | Day 6 | **Phase 6:** React + Vite + Tailwind Frontend Setup, Auth & Dashboards | `main` (`feat(module-6): ...`) | Completed | 2026-12-26 |
 | Day 7 | **Phase 7:** Complete Frontend–Backend Integration (All Role Pages) | `main` (`feat(module-7): ...`) | Completed | 2026-12-27 |
-| Day 8 | **Phase 8:** Docker, Docker Compose, Nginx & Local Verification | `main` | Pending | — |
+| Day 8 | **Phase 8:** Docker, Docker Compose, Nginx & Local Verification | `main` | In Progress (configs validated; live build pending Docker Desktop) | 2026-12-28 |
 | Day 9 | **Phase 9:** Automated Testing (JUnit/Mockito/Vitest), Security Checks & Bug Fixes | `main` | Pending | — |
 | Day 10 | **Phase 10:** AWS Deployment Prep, CI/CD, Postman & Final Documentation | `main` | Pending | — |
 
@@ -94,11 +94,11 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 - [x] CSV download & printable academic transcript view
 
 ### Phase 8 — Docker, Nginx & Local Verification (Day 8)
-- [ ] Backend multi-stage `Dockerfile` & `.dockerignore`
-- [ ] Frontend multi-stage `Dockerfile` & `.dockerignore`
-- [ ] Nginx reverse proxy config (`nginx/nginx.conf`)
-- [ ] `docker-compose.yml` with MySQL 8, persistent volume, internal network & health checks
-- [ ] End-to-end verification via `docker compose up --build`
+- [x] Backend multi-stage `Dockerfile` & `.dockerignore`
+- [x] Frontend multi-stage `Dockerfile`, `nginx-spa.conf` & `.dockerignore`
+- [x] Nginx reverse proxy config (`nginx/nginx.conf`)
+- [x] `docker-compose.yml` with MySQL 8, persistent volumes, internal network & health checks (`docker compose config --quiet` valid)
+- [ ] End-to-end verification via `docker compose up --build` *(pending Docker Desktop daemon startup)*
 
 ### Phase 9 — Automated Testing, Security Checks & Bug Fixing (Day 9)
 - [ ] Backend unit & integration tests (JUnit 5, Mockito, Spring Boot Test, Testcontainers)

@@ -45,7 +45,7 @@ Exact versions verified from [`backend/pom.xml`](backend/pom.xml), [`frontend/pa
 | Cloud file storage (`S3StorageService`) | **Partially Implemented** | Interface and conditional adapter class exist; AWS SDK v2 client/presigner is not wired yet |
 | Frontend operational CRUD & detail pages | **Implemented** | All Admin (12), Faculty (9), and Student (8) pages wired to live APIs, including bulk attendance/marks, CSV downloads, documents & printable transcript |
 | Automated security workflow (`.github/workflows/security-scan.yml`) | **Partially Implemented** | Committed workflow for Gitleaks, `mvn -B test`, and **report-only** OWASP Dependency-Check (`continue-on-error: true`); draft header remains |
-| Docker, Nginx & `docker-compose.yml` (Module 8) | **Planned / Pending** | No `Dockerfile`, `nginx.conf`, or Compose manifest exists yet |
+| Docker, Nginx & `docker-compose.yml` (Module 8) | **Partially Implemented** | Multi-stage `Dockerfile`s, `nginx/nginx.conf`, and `docker-compose.yml` added & syntax-validated (`docker compose config --quiet`); live `docker compose up --build` verification pending Docker Desktop |
 | Expanded QA — Testcontainers & Vitest (Module 9) | **Planned / Pending** | Current tests run against H2 MySQL-mode; no frontend test suite yet |
 | AWS Deployment (EC2, RDS, S3, CloudWatch), Deploy CI/CD & Postman (Module 10) | **Planned / Pending** | Architecture designed in `docs/`; no cloud resources or deployment pipelines exist yet |
 
@@ -120,7 +120,10 @@ EduCloud/
 │           ├── java/com/educloud/    # 8 test classes (29 JUnit 5 @Test methods)
 │           └── resources/application-test.yml
 ├── frontend/
+│   ├── .dockerignore                 # Excludes node_modules, dist, .env
 │   ├── .env.example                  # VITE_API_BASE_URL=/api/v1 (Vite proxy default)
+│   ├── Dockerfile                    # Multi-stage Node 20 build -> Nginx static server
+│   ├── nginx-spa.conf                # Internal SPA routing & asset caching
 │   ├── index.html                    # Entry HTML with flash-free dark-mode init
 │   ├── package.json                  # React 18, Vite 6, Tailwind 3, Router 7, Axios, Recharts
 │   ├── vite.config.js                # /api -> http://localhost:8080 dev proxy & chunk splitting
@@ -135,7 +138,10 @@ EduCloud/
 │       ├── styles/                   # Tailwind entry & CSS custom properties
 │       └── utils/                    # Formatting, role mapping & sidebar navigation config
 ├── docs/                             # ARCHITECTURE.md, DATABASE_DESIGN.md
+├── nginx/
+│   └── nginx.conf                    # Edge reverse proxy (/api -> backend, / -> frontend)
 ├── scripts/                          # install-hooks.ps1, install-hooks.sh, hooks/pre-commit
+├── docker-compose.yml                # MySQL 8, backend, frontend & Nginx (health-checked)
 ├── .env.example                      # Safe root environment template
 ├── .gitignore                        # Secret, upload, build & node_modules exclusions
 ├── .gitleaks.toml                    # Local secret-scanning configuration
@@ -250,6 +256,19 @@ npm run dev
 - **Proxy Configuration:** `frontend/.env.example` defaults to `VITE_API_BASE_URL=/api/v1` so Vite proxies `/api` requests to `VITE_DEV_PROXY_TARGET` (`http://localhost:8080`). Keeping requests same-origin ensures `HttpOnly` refresh cookies and `XSRF-TOKEN` cookies work cleanly without cross-origin cookie issues. *(If overriding with the full backend URL as shown in the root `.env.example`, ensure `CORS_ALLOWED_ORIGINS` matches your frontend origin.)*
 - **Production Build:** `npm run build` outputs the static bundle to `frontend/dist/` (preview locally with `npm run preview`).
 
+### 6. Run the Full Stack with Docker Compose *(requires Docker Desktop)*
+
+Copy `.env.example` to `.env`, replace `MYSQL_ROOT_PASSWORD`, `DB_PASSWORD`, `JWT_SECRET` (and optionally `DEV_*_PASSWORD`), then run:
+
+```powershell
+docker compose up --build
+```
+
+- **App (via Nginx):** `http://localhost` *(override with `APP_HTTP_PORT`, e.g., `8088`)*
+- **Health Checks:** `http://localhost/nginx-health` and `http://localhost/actuator/health`
+- **Database Isolation:** MySQL 8.0 stays strictly inside the `educloud-net` bridge network (not published to host port `3306` by default) with persistent volumes `mysql_data` and `backend_uploads`.
+- **Stop (keeping data):** `docker compose down`
+
 ---
 
 ## Testing & Verification
@@ -300,6 +319,6 @@ The test suite contains **29 JUnit 5 `@Test` methods** across 8 classes:
 
 ## Roadmap (Remaining Modules)
 
-- **Module 8 — Containerization:** Backend/frontend multi-stage `Dockerfile`s, `nginx/nginx.conf`, and `docker-compose.yml` with MySQL 8 and health checks.
+- **Module 8 — Containerization Verification:** Start Docker Desktop, configure `.env` secrets, and verify end-to-end via `docker compose up --build`.
 - **Module 9 — QA & Hardening:** Testcontainers MySQL integration tests, Vitest + React Testing Library frontend tests, and distributed rate limiting evaluation.
 - **Module 10 — Cloud Deployment & Final Docs:** Wire AWS SDK v2 into `S3StorageService` (EC2 IAM Instance Profile), deploy to EC2 + private RDS MySQL + private S3 + CloudWatch, add manual-approval GitHub Actions deploy pipeline, Postman collection, and final guides.
