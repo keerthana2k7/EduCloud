@@ -67,7 +67,7 @@
 
 ---
 
-## 5. Defects Found & Fixed During Module 9
+## 5. Defects Found & Fixed During Module 9 & CI Investigation
 
 1. **Duplicate React row key bug (`AdminAttendancePage`, `FacultyReportsPage`):** Both tables passed `keyField="studentId"` for low-attendance warning rows, which collide whenever a single student has warnings across multiple courses.
    - **Fix:** Extended [`DataTable.jsx`](../frontend/src/components/ui/DataTable.jsx) to accept a function `keyField` and switched both pages to ``(r) => `${r.studentId}-${r.courseId}` ``. Covered by `DataTable.test.jsx`.
@@ -75,6 +75,9 @@
    - **Fix:** Extracted `extractSafeFilename()` with `try/catch`, path-separator stripping, and CR/LF removal. Covered by `download.test.js`.
 3. **Frontend dev-dependency vulnerabilities & Node 20 compatibility:** Initial `vitest@3` + `jsdom@26` install reported 5 audit advisories (1 moderate, 2 high, 2 critical), and `jsdom@31` failed on Node `20.18.0` with `ERR_REQUIRE_ESM`.
    - **Fix:** Upgraded to `vitest@5.1.2` and switched test environment to `happy-dom@21.0.4` → **`0 vulnerabilities`** and all 17 tests passing.
+4. **Hibernate 6.6 schema-validation mismatch on `refresh_tokens` (CI run `52681121956`, commit `935a56d`):** Against real MySQL 8.0 (`V1__init_schema.sql`), Hibernate failed startup with `Schema-validation: wrong column type encountered in column [replaced_by_token_hash] in table [refresh_tokens]; found [char (Types#CHAR)], but expecting [varchar(64) (Types#VARCHAR)]` (and `token_hash` had the identical `CHAR(64)` mismatch; confirmed the only two `CHAR(...)` columns across all Flyway migrations).
+   - **Fix:** Annotated both `tokenHash` and `replacedByTokenHash` in [`RefreshToken.java`](../backend/src/main/java/com/educloud/entity/RefreshToken.java) with `@JdbcTypeCode(SqlTypes.CHAR)`, preserving column names, `length = 64`, uniqueness, nullability, and rotation/reuse behavior without touching applied Flyway migrations.
+   - **Local post-fix verification (2026-12-30):** Backend `mvn -B test` → `33 passed, 3 skipped (Testcontainers w/o Docker), 0 failures, 0 errors` (`33.917 s`, including `AuthSecurityIntegrationTest` 5/5 on H2); Frontend `npm test` → `5 files / 17 tests passed` (`12.68 s`); Gitleaks working-tree scan → `no leaks found` (`~2.96 MB`). Real MySQL 8 Testcontainers `36/36` verification awaits push approval and GitHub Actions execution.
 
 ---
 
