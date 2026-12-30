@@ -1,0 +1,261 @@
+{
+  "info": {
+    "name": "EduCloud Student Management API",
+    "_postman_id": "educloud-api-v1-collection",
+    "description": "Collection covering EduCloud's 14 Spring Boot REST controllers (/api/v1/*). Configure baseUrl, email, and password in your local Postman environment — never save real credentials inside the collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "xsrfToken", "value": "" },
+    { "key": "loginEmail", "value": "<your_email>" },
+    { "key": "loginPassword", "value": "<your_password>" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{accessToken}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 - Authentication",
+      "item": [
+        {
+          "name": "Get CSRF Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/csrf"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.token) pm.collectionVariables.set('xsrfToken', json.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{loginEmail}}\",\n  \"password\": \"{{loginPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Access Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }],
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Current User (/me)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"<current_password>\",\n  \"newPassword\": \"<strong_new_password>\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/change-password"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "X-XSRF-TOKEN", "value": "{{xsrfToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Dashboards",
+      "item": [
+        { "name": "Admin Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/admin" } },
+        { "name": "Faculty Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/faculty" } },
+        { "name": "Student Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/student" } }
+      ]
+    },
+    {
+      "name": "03 - Departments",
+      "item": [
+        { "name": "List Departments", "request": { "method": "GET", "url": "{{baseUrl}}/departments?activeOnly=false" } },
+        { "name": "Get Department", "request": { "method": "GET", "url": "{{baseUrl}}/departments/1" } },
+        {
+          "name": "Create Department (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"AI\",\n  \"name\": \"Artificial Intelligence\",\n  \"description\": \"AI & Machine Learning department\"\n}"
+            },
+            "url": "{{baseUrl}}/departments"
+          }
+        },
+        {
+          "name": "Update Department (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"AI\",\n  \"name\": \"AI & Data Science\",\n  \"description\": \"Updated description\"\n}"
+            },
+            "url": "{{baseUrl}}/departments/1"
+          }
+        },
+        { "name": "Deactivate Department (Admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/departments/1" } }
+      ]
+    },
+    {
+      "name": "04 - Students",
+      "item": [
+        { "name": "Search Students (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/students?page=0&size=10&sortBy=fullName&sortDir=asc" } },
+        { "name": "My Profile (Student)", "request": { "method": "GET", "url": "{{baseUrl}}/students/me" } },
+        {
+          "name": "Update My Profile (Student)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"9876543210\",\n  \"address\": \"Campus Hostel B\"\n}"
+            },
+            "url": "{{baseUrl}}/students/me"
+          }
+        },
+        { "name": "Get Student by ID", "request": { "method": "GET", "url": "{{baseUrl}}/students/1" } }
+      ]
+    },
+    {
+      "name": "05 - Faculty",
+      "item": [
+        { "name": "Search Faculty (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/faculty?page=0&size=10" } },
+        { "name": "My Profile (Faculty)", "request": { "method": "GET", "url": "{{baseUrl}}/faculty/me" } },
+        { "name": "My Assigned Courses (Faculty)", "request": { "method": "GET", "url": "{{baseUrl}}/faculty/me/courses" } },
+        {
+          "name": "Assign Course (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": 1,\n  \"academicYear\": \"2025-2026\"\n}"
+            },
+            "url": "{{baseUrl}}/faculty/1/courses"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Courses & Enrollments",
+      "item": [
+        { "name": "Search Courses", "request": { "method": "GET", "url": "{{baseUrl}}/courses?page=0&size=10" } },
+        { "name": "My Enrollments (Student)", "request": { "method": "GET", "url": "{{baseUrl}}/enrollments/me" } },
+        { "name": "Enrollments by Course", "request": { "method": "GET", "url": "{{baseUrl}}/enrollments/course/1" } },
+        {
+          "name": "Enroll Student (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 1,\n  \"courseId\": 1,\n  \"academicYear\": \"2025-2026\"\n}"
+            },
+            "url": "{{baseUrl}}/enrollments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Attendance",
+      "item": [
+        {
+          "name": "Mark Bulk Attendance",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": 1,\n  \"attendanceDate\": \"2026-12-30\",\n  \"overwriteExisting\": true,\n  \"records\": [{ \"studentId\": 1, \"status\": \"PRESENT\", \"remarks\": \"On time\" }]\n}"
+            },
+            "url": "{{baseUrl}}/attendance/bulk"
+          }
+        },
+        { "name": "Course Register by Date", "request": { "method": "GET", "url": "{{baseUrl}}/attendance/course/1?date=2026-12-30" } },
+        { "name": "My Attendance Summary (Student)", "request": { "method": "GET", "url": "{{baseUrl}}/attendance/me/summary" } },
+        { "name": "Low Attendance Warnings (<75%)", "request": { "method": "GET", "url": "{{baseUrl}}/attendance/warnings?threshold=75" } }
+      ]
+    },
+    {
+      "name": "08 - Examinations & Marks",
+      "item": [
+        { "name": "List Examinations", "request": { "method": "GET", "url": "{{baseUrl}}/examinations" } },
+        { "name": "List Marks by Examination", "request": { "method": "GET", "url": "{{baseUrl}}/marks/examination/1" } },
+        { "name": "My Transcript (Student)", "request": { "method": "GET", "url": "{{baseUrl}}/marks/me/transcript" } },
+        {
+          "name": "Enter Bulk Marks",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"examinationId\": 1,\n  \"updateExisting\": true,\n  \"entries\": [{ \"studentId\": 1, \"marksObtained\": 86.5, \"remarks\": \"Strong work\" }]\n}"
+            },
+            "url": "{{baseUrl}}/marks/bulk"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Announcements, Documents, Reports & Audit",
+      "item": [
+        { "name": "List Visible Announcements", "request": { "method": "GET", "url": "{{baseUrl}}/announcements" } },
+        { "name": "List My Documents", "request": { "method": "GET", "url": "{{baseUrl}}/documents/me" } },
+        { "name": "Institution Analytics (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/reports/analytics?threshold=75" } },
+        { "name": "Export Students CSV (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/reports/students.csv" } },
+        { "name": "Export Warnings CSV", "request": { "method": "GET", "url": "{{baseUrl}}/reports/attendance-warnings.csv?threshold=75" } },
+        { "name": "Export Marks CSV", "request": { "method": "GET", "url": "{{baseUrl}}/reports/marks.csv?examinationId=1" } },
+        { "name": "Search Audit Logs (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/audit-logs?page=0&size=20" } }
+      ]
+    }
+  ]
+}

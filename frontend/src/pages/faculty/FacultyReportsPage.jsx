@@ -92,7 +92,7 @@ export function FacultyReportsPage() {
           <DataTable
             loading={loading}
             rows={warnings}
-            keyField="studentId"
+            keyField={(r) => `${r.studentId}-${r.courseId}`}
             emptyIcon={AlertTriangle}
             emptyTitle="All students meet the threshold"
             emptyDescription={`No students in your courses are below ${threshold}% attendance.`}

@@ -183,7 +183,7 @@ export function AdminAttendancePage() {
           <DataTable
             columns={warningColumns}
             rows={warnings}
-            keyField="studentId"
+            keyField={(r) => `${r.studentId}-${r.courseId}`}
             loading={warnLoading}
             emptyIcon={AlertTriangle}
             emptyTitle="No attendance warnings"

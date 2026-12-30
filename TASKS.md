@@ -18,8 +18,8 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 | Day 6 | **Phase 6:** React + Vite + Tailwind Frontend Setup, Auth & Dashboards | `main` (`feat(module-6): ...`) | Completed | 2026-12-26 |
 | Day 7 | **Phase 7:** Complete Frontend–Backend Integration (All Role Pages) | `main` (`feat(module-7): ...`) | Completed | 2026-12-27 |
 | Day 8 | **Phase 8:** Docker, Docker Compose, Nginx & Local Verification | `main` | In Progress (configs validated; live build pending Docker Desktop) | 2026-12-28 |
-| Day 9 | **Phase 9:** Automated Testing (JUnit/Mockito/Vitest), Security Checks & Bug Fixes | `main` | Pending | — |
-| Day 10 | **Phase 10:** AWS Deployment Prep, CI/CD, Postman & Final Documentation | `main` | Pending | — |
+| Day 9 | **Phase 9:** Automated Testing (JUnit/Mockito/Vitest), Security Checks & Bug Fixes | `main` | Completed (Testcontainers pending Docker Desktop) | 2026-12-30 |
+| Day 10 | **Phase 10:** AWS Deployment Prep, CI/CD, Postman & Final Documentation | `main` | Completed (live AWS deploy pending account setup) | 2026-12-30 |
 
 ---
 
@@ -101,17 +101,17 @@ Legend: `[x]` Completed & verified · `[~]` In Progress · `[ ]` Pending · `[!]
 - [ ] End-to-end verification via `docker compose up --build` *(pending Docker Desktop daemon startup)*
 
 ### Phase 9 — Automated Testing, Security Checks & Bug Fixing (Day 9)
-- [ ] Backend unit & integration tests (JUnit 5, Mockito, Spring Boot Test, Testcontainers)
-- [ ] Frontend tests (Vitest + React Testing Library)
-- [ ] Security review (IDOR, RBAC, upload validation, CSRF, XSS, SQLi, secret scan)
-- [ ] Fix any discovered defects and record real test outputs in `docs/TESTING.md`
+- [x] Backend unit & integration tests verified on H2 MySQL mode + `S3StorageServiceTest` Mockito suite (Testcontainers `MySqlTestcontainersIntegrationTest` added with `disabledWithoutDocker = true`; runtime pending Docker Desktop)
+- [x] Frontend tests (Vitest `5.1.2` + `happy-dom` + React Testing Library — `5` files / `17` tests passed, `0` npm audit vulnerabilities)
+- [x] Security review (IDOR, RBAC, upload validation, CSRF, XSS, SQLi, working-tree + full-history Gitleaks secret scan)
+- [x] Fix discovered defects (`DataTable` composite `keyField`, safe `Content-Disposition` filename decoding) and record real test outputs in `docs/TESTING.md`
 
 ### Phase 10 — AWS Deployment Prep, CI/CD & Documentation (Day 10)
-- [ ] GitHub Actions CI/CD workflow (`.github/workflows/ci.yml` + manual-approval deploy job)
-- [ ] Postman collection (`postman/EduCloud.postman_collection.json`)
-- [ ] `docs/API_DOCUMENTATION.md`
-- [ ] `docs/AWS_DEPLOYMENT.md` (EC2, RDS, S3, CloudWatch, HTTPS, IAM, Security Groups, costs, budgets, cleanup)
-- [ ] `docs/TESTING.md`
-- [ ] `docs/LEARNING_GUIDE.md`
-- [ ] `docs/INTERVIEW_PREPARATION.md` (30 project-based Q&As)
-- [ ] Final polish & screenshot updates in `README.md`
+- [x] GitHub Actions CI/CD workflow (`.github/workflows/ci.yml` + manual-approval `production` deploy job)
+- [x] Postman collection (`postman/EduCloud.postman_collection.json`)
+- [x] `docs/API_DOCUMENTATION.md`
+- [x] `docs/AWS_DEPLOYMENT.md` (EC2, RDS, S3, CloudWatch, HTTPS, IAM, Security Groups, costs, budgets, cleanup)
+- [x] `docs/TESTING.md`
+- [x] `docs/LEARNING_GUIDE.md`
+- [x] `docs/INTERVIEW_PREPARATION.md` (30 project-based Q&As)
+- [x] Final `README.md` polish *(screenshots optional once live Docker/AWS stack is started)*

@@ -23,12 +23,25 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <springdoc.version>2.8.17</springdoc.version>
         <jjwt.version>0.13.0</jjwt.version>
+        <aws-sdk.version>2.33.2</aws-sdk.version>
         <!-- Targeted Spring Boot BOM property overrides for CVEs unpatched in 3.5.16 -->
         <tomcat.version>10.1.63</tomcat.version>
         <jackson-bom.version>2.22.4</jackson-bom.version>
         <commons-lang3.version>3.18.0</commons-lang3.version>
         <log4j2.version>2.25.6</log4j2.version>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${aws-sdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- Spring Web MVC -->
@@ -49,7 +62,7 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- Spring Security (full JWT + RBAC filter chain added in Module 3) -->
+        <!-- Spring Security (JWT + rotating refresh cookie + RBAC filter chain) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
@@ -85,7 +98,13 @@
             <version>${springdoc.version}</version>
         </dependency>
 
-        <!-- JWT (JJWT 0.12.x) -->
+        <!-- AWS SDK v2 S3 (uses DefaultCredentialsProvider / EC2 IAM Instance Profile) -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+        </dependency>
+
+        <!-- JWT (JJWT 0.13.x) -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
@@ -118,6 +137,17 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Testcontainers MySQL 8 (managed by Spring Boot BOM; skipped when Docker unavailable) -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>mysql</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

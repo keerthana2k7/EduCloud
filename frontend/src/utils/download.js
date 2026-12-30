@@ -1,10 +1,23 @@
 /**
  * Triggers a safe browser download from an authenticated Axios blob response.
  */
+export function extractSafeFilename(disposition = '', fallbackFilename = 'download') {
+  const match = String(disposition).match(/filename\*?=(?:UTF-8''|")?([^";\n]+)"?/i);
+  if (!match) return fallbackFilename;
+  let raw = match[1].trim();
+  try {
+    raw = decodeURIComponent(raw);
+  } catch {
+    // Keep raw token if percent-encoding is malformed
+  }
+  const base = raw.replace(/\\/g, '/').split('/').pop() || fallbackFilename;
+  const sanitized = base.replace(/[\r\n"]/g, '').trim();
+  return sanitized || fallbackFilename;
+}
+
 export function triggerBlobDownload(blobResponse, fallbackFilename) {
   const disposition = blobResponse?.headers?.['content-disposition'] || '';
-  const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";\n]+)"?/i);
-  const filename = match ? decodeURIComponent(match[1].trim()) : fallbackFilename;
+  const filename = extractSafeFilename(disposition, fallbackFilename);
 
   const blob =
     blobResponse?.data instanceof Blob

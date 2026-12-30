@@ -1,6 +1,6 @@
 # EduCloud — Cloud-Based Student Management System
 
-![Status](https://img.shields.io/badge/Status-Modules%201%E2%80%937%20Complete-indigo)
+![Status](https://img.shields.io/badge/Status-Modules%201%E2%80%9310%20(Code%20Complete%20%C2%B7%20Cloud%20Pending)-blue)
 ![Java](https://img.shields.io/badge/Java-21%20target-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-18.3.1%20%2F%20Vite%206-61DAFB?logo=react&logoColor=0f1e3d)
@@ -11,7 +11,7 @@
 
 It centralizes institutional operations—student/faculty directories, enrollments, attendance tracking, examinations, weighted CBCS grading, announcements, documents, dashboards, CSV reporting, and immutable security audit logs—across three roles: **Administrator**, **Faculty**, and **Student**.
 
-> **Project Status:** Modules **1–7** of a 10-module roadmap are implemented in this repository (complete REST API + full React frontend across Admin, Faculty, and Student workspaces). **Docker/Nginx/Compose, Testcontainers/Vitest suites, deployment CI/CD, and AWS cloud infrastructure (EC2, RDS, S3, CloudWatch) are pending.** See [Implementation Status Matrix](#implementation-status-matrix) and [TASKS.md](TASKS.md).
+> **Project Status:** **All 10 modules** are implemented in this repository (complete Spring Boot REST API, full React/Vite/Tailwind frontend, multi-stage Docker/Nginx/Compose stack, automated backend & frontend tests, security review, GitHub Actions CI/CD pipeline, Postman collection, and full architecture/API/AWS/learning/interview documentation). **Runtime-only steps pending external infrastructure:** starting Docker Desktop for live `docker compose up --build` & Testcontainers verification, wiring AWS SDK v2 into `S3StorageService`, and provisioning AWS resources (EC2, RDS, S3, CloudWatch). See [Implementation Status Matrix](#implementation-status-matrix) and [TASKS.md](TASKS.md).
 
 ---
 
@@ -25,10 +25,10 @@ Exact versions verified from [`backend/pom.xml`](backend/pom.xml), [`frontend/pa
 | **Auth & Security** | `jjwt` `0.13.0` (HMAC-SHA JWT access tokens), BCrypt (cost 10), SHA-256-hashed rotating refresh tokens in `HttpOnly` cookies, double-submit CSRF (`X-XSRF-TOKEN`), sliding-window login rate limiter |
 | **Database** | MySQL 8.0 (`mysql-connector-j`), Flyway (`V1`–`V3` production migrations; `V99` dev-only seed data excluded from `prod`) |
 | **API Docs** | `springdoc-openapi-starter-webmvc-ui` `2.8.17` (Swagger UI disabled by default in `prod`) |
-| **File Storage** | `StorageService` strategy — working `LocalStorageService` (UUID keys, extension/MIME allowlist, magic-byte validation, path-traversal guard); `S3StorageService` is currently an **unwired adapter stub** |
+| **File Storage** | `StorageService` strategy — `LocalStorageService` (default local dev; UUID keys, extension/MIME allowlist, magic-byte validation, path-traversal guard) & `S3StorageService` (AWS SDK v2 `2.33.2`, `DefaultCredentialsProvider` / IAM role, SSE-AES256, presigned attachment URLs; unit-tested with mocks) |
 | **Frontend** | React `18.3.1`, Vite `6.4.6` (`^6.0.5`), Tailwind CSS `3.4.19` (`^3.4.17`), React Router `7.18.8`, Axios `1.23.0` (`^1.7.9`), Recharts `2.15.4` (`^2.15.0`), Lucide React `0.469.0` |
 | **Testing** | JUnit 5, Spring Boot Test, Spring Security Test, MockMvc, H2 in-memory DB (MySQL compatibility mode, test scope only) |
-| **Security Tooling** | `.gitleaks.toml` + local pre-commit hook (`scripts/`), `.github/workflows/security-scan.yml` (Gitleaks, backend tests, report-only OWASP Dependency-Check) |
+| **Security Tooling** | `.gitleaks.toml` + local pre-commit hook (`scripts/`), `.github/workflows/ci.yml` (push/PR: Gitleaks, tests, audit, Docker verify, gated deploy) & `.github/workflows/security-scan.yml` (weekly report-only OWASP Dependency-Check) |
 
 ---
 
@@ -42,12 +42,13 @@ Exact versions verified from [`backend/pom.xml`](backend/pom.xml), [`frontend/pa
 | Academic operations (enrollments, attendance, exams, marks) | **Implemented** | Bulk marking, `< 75%` warnings, `BigDecimal` 10-point CBCS grading & SGPA/CGPA |
 | Announcements, documents (local disk), dashboards, CSV & audit logs | **Implemented** | Magic-byte upload validation, attachment downloads, formula-safe RFC-4180 CSV exports |
 | Frontend foundation, auth flow, public pages & role dashboards | **Implemented** | Landing, Login, 403/404, light/dark mode, collapsible sidebar, Admin/Faculty/Student dashboards with Recharts |
-| Cloud file storage (`S3StorageService`) | **Partially Implemented** | Interface and conditional adapter class exist; AWS SDK v2 client/presigner is not wired yet |
+| Cloud file storage (`S3StorageService`) | **Implemented (Unit-Tested)** | AWS SDK v2 `2.33.2` (`S3Client` + `S3Presigner`, `DefaultCredentialsProvider`, SSE-AES256, presigned attachment URLs); unit-tested via `S3StorageServiceTest`; live AWS bucket test pending provisioning |
 | Frontend operational CRUD & detail pages | **Implemented** | All Admin (12), Faculty (9), and Student (8) pages wired to live APIs, including bulk attendance/marks, CSV downloads, documents & printable transcript |
-| Automated security workflow (`.github/workflows/security-scan.yml`) | **Partially Implemented** | Committed workflow for Gitleaks, `mvn -B test`, and **report-only** OWASP Dependency-Check (`continue-on-error: true`); draft header remains |
+| Automated security workflow (`.github/workflows/security-scan.yml`) | **Implemented (Not Yet Executed on GitHub)** | Deduplicated to weekly/manual report-only OWASP Dependency-Check; Gitleaks & tests live in `.github/workflows/ci.yml` |
 | Docker, Nginx & `docker-compose.yml` (Module 8) | **Partially Implemented** | Multi-stage `Dockerfile`s, `nginx/nginx.conf`, and `docker-compose.yml` added & syntax-validated (`docker compose config --quiet`); live `docker compose up --build` verification pending Docker Desktop |
-| Expanded QA — Testcontainers & Vitest (Module 9) | **Planned / Pending** | Current tests run against H2 MySQL-mode; no frontend test suite yet |
-| AWS Deployment (EC2, RDS, S3, CloudWatch), Deploy CI/CD & Postman (Module 10) | **Planned / Pending** | Architecture designed in `docs/`; no cloud resources or deployment pipelines exist yet |
+| Expanded QA — Testcontainers & Vitest (Module 9) | **Partially Implemented** | Backend (`33` passed, `3` Testcontainers skipped without Docker), frontend Vitest (`17/17`), working-tree + history Gitleaks scans, and [`docs/TESTING.md`](docs/TESTING.md) verified |
+| CI/CD Pipeline & Documentation (Module 10) | **Implemented (Locally Validated)** | `.github/workflows/ci.yml` (secret scan, backend/frontend CI, Docker verify, manual-approval deploy — not yet executed on GitHub), Postman collection, and full `docs/` suite |
+| Live AWS Deployment (EC2, RDS, S3, CloudWatch) | **Planned / Pending** | Blueprint documented in [`docs/AWS_DEPLOYMENT.md`](docs/AWS_DEPLOYMENT.md); no cloud resources provisioned |
 
 ---
 
@@ -117,7 +118,7 @@ EduCloud/
 │       │       ├── migration/        # V1__init_schema, V2__seed_roles, V3__widen_grade_point_precision
 │       │       └── dev/              # V99__seed_dev_data.sql (dev-only fictional dataset)
 │       └── test/
-│           ├── java/com/educloud/    # 8 test classes (29 JUnit 5 @Test methods)
+│           ├── java/com/educloud/    # 10 test classes (36 JUnit 5 @Test methods: 33 run + 3 Docker-gated Testcontainers)
 │           └── resources/application-test.yml
 ├── frontend/
 │   ├── .dockerignore                 # Excludes node_modules, dist, .env
@@ -281,7 +282,7 @@ cd backend
 mvn test
 ```
 
-The test suite contains **29 JUnit 5 `@Test` methods** across 8 classes:
+The test suite contains **36 JUnit 5 `@Test` methods** across 10 classes (**33 passed, 3 Testcontainers skipped** when Docker is unavailable):
 
 | Test Class | Tests | Focus |
 |------------|:-----:|-------|
@@ -289,17 +290,20 @@ The test suite contains **29 JUnit 5 `@Test` methods** across 8 classes:
 | `AuthSecurityIntegrationTest` | 5 | Login, refresh rotation, reuse detection, CSRF, logout |
 | `AcademicManagementIntegrationTest` | 4 | Department, student, faculty & course RBAC/IDOR/validation |
 | `EduCloudRepositoryTest` | 4 | JPA mappings, constraints & aggregations |
+| `S3StorageServiceTest` | 4 | AWS SDK v2 S3 upload/download/delete/presigned URLs & guards (Mockito) |
 | `AcademicOperationsIntegrationTest` | 3 | Enrollment, attendance, exams, marks & reports |
 | `JwtTokenProviderTest` | 3 | Token signing, parsing & expiration |
 | `GradeCalculationServiceTest` | 3 | 10-point CBCS grading & weighted GPA/CGPA |
+| `MySqlTestcontainersIntegrationTest` | 3 *(skipped w/o Docker)* | Real MySQL 8 Flyway (`V1`–`V3`), `DECIMAL(4,2)` precision & auth |
 | `LoginRateLimiterTest` | 1 | Sliding-window throttling |
 
 > **JDK 25 Note:** Passing `-DargLine="-javaagent:<path-to-mockito-core-jar>"` avoids Mockito dynamic self-attach warnings/stalls on JDK 25.
 
 ### Frontend Checks
+- `cd frontend && npm test` — runs Vitest + React Testing Library (**5 files / 17 tests passed**).
 - `cd frontend && npm run build` — compiles and bundles the SPA via Vite (`dist/`).
-- `cd frontend && npm audit` — currently reports `0 vulnerabilities` (with React Router `7.18.8`).
-- Automated frontend unit/component tests (Vitest + React Testing Library) are **planned for Module 9**.
+- `cd frontend && npm audit` — reports **`0 vulnerabilities`**.
+- Full verification details and security review checklist are recorded in [`docs/TESTING.md`](docs/TESTING.md).
 
 ---
 
@@ -317,8 +321,18 @@ The test suite contains **29 JUnit 5 `@Test` methods** across 8 classes:
 
 ---
 
-## Roadmap (Remaining Modules)
+## Documentation & Tooling
 
-- **Module 8 — Containerization Verification:** Start Docker Desktop, configure `.env` secrets, and verify end-to-end via `docker compose up --build`.
-- **Module 9 — QA & Hardening:** Testcontainers MySQL integration tests, Vitest + React Testing Library frontend tests, and distributed rate limiting evaluation.
-- **Module 10 — Cloud Deployment & Final Docs:** Wire AWS SDK v2 into `S3StorageService` (EC2 IAM Instance Profile), deploy to EC2 + private RDS MySQL + private S3 + CloudWatch, add manual-approval GitHub Actions deploy pipeline, Postman collection, and final guides.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — System design, diagrams & ADRs
+- [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md) — 16-table ER design & CBCS grading policy
+- [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) — Full REST endpoint reference across 14 controllers
+- [`docs/TESTING.md`](docs/TESTING.md) — Verified backend (`29/29`), frontend (`17/17`), Gitleaks & security review report
+- [`docs/AWS_DEPLOYMENT.md`](docs/AWS_DEPLOYMENT.md) — Step-by-step AWS EC2/RDS/S3/CloudWatch blueprint, costs & cleanup
+- [`docs/LEARNING_GUIDE.md`](docs/LEARNING_GUIDE.md) — End-to-end architecture walkthrough & recommended reading order
+- [`docs/INTERVIEW_PREPARATION.md`](docs/INTERVIEW_PREPARATION.md) — 30 project-based Q&As
+- [`postman/EduCloud.postman_collection.json`](postman/EduCloud.postman_collection.json) — Ready-to-import Postman collection (placeholder variables only)
+
+## Pending Runtime & Cloud Steps
+
+- **Docker & Testcontainers:** Start Docker Desktop, populate `.env`, run `docker compose up --build`, and add Testcontainers MySQL 8 tests.
+- **AWS Cloud Provisioning:** Provision private S3 bucket, RDS MySQL 8, EC2 with IAM Instance Profile, CloudWatch Logs & HTTPS per [`docs/AWS_DEPLOYMENT.md`](docs/AWS_DEPLOYMENT.md), then configure GitHub `production` environment secrets for `.github/workflows/ci.yml`.

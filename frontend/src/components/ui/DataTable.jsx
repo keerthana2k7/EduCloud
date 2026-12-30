@@ -62,7 +62,7 @@ export function DataTable({
             ) : (
               rows.map((row, rowIdx) => (
                 <tr
-                  key={row[keyField] ?? rowIdx}
+                  key={typeof keyField === 'function' ? keyField(row, rowIdx) : row[keyField] ?? rowIdx}
                   className="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.02]"
                 >
                   {columns.map((col) => (

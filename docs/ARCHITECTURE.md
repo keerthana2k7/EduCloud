@@ -47,7 +47,7 @@ flowchart TB
 
 ## 3. Target AWS Cloud Architecture
 
-*(Prepared for deployment in Phase 10 — no paid AWS resources are provisioned automatically.)*
+*(Planned target deployment — no AWS resources are provisioned yet.)*
 
 ```mermaid
 flowchart TB
@@ -70,7 +70,7 @@ flowchart TB
 
 **Security Principles on AWS:**
 - **RDS is never publicly accessible** — security group allows port `3306` only from the EC2 security group.
-- **S3 bucket is 100% private** — all student documents and profile pictures are accessed only after backend authorization via short-lived presigned URLs (10 min expiry).
+- **S3 bucket is 100% private** — all student documents and profile pictures are accessed only after backend authorization via short-lived presigned URLs (configurable `1–60` min; default `15` min in `prod`, `10` min in `.env.example`).
 - **Least-privilege IAM Instance Profile** attached to EC2 — avoids storing static `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` on disk.
 
 ---
@@ -81,18 +81,18 @@ All backend source code lives under `backend/src/main/java/com/educloud`:
 
 ```text
 com.educloud
-├── config         # Spring Security, CORS, OpenAPI/Swagger, S3/Storage, Async & Auditing config
-├── controller     # Thin REST controllers (/api/v1/*) — HTTP mapping & validation triggers
-├── service        # Business rules, @Transactional boundaries, authorization checks
-├── repository     # Spring Data JPA repositories & optimized queries
-├── entity         # JPA entity classes mapped to MySQL tables (never exposed in API responses)
-├── dto            # Request/response Java records or POJOs with Bean Validation annotations
-├── mapper         # Pure entity <-> DTO mapping functions
-├── security       # JWT provider, auth filter, UserDetailsService, rate limiter, cookie helper
-├── exception      # Custom domain exceptions & @RestControllerAdvice global handler
-├── validation     # Custom Bean Validation annotations (e.g., valid academic year, file type)
 ├── audit          # Audit log service capturing WHO did WHAT, WHEN, and on WHICH resource
-└── util           # Pagination helpers, CSV exporter, grading & GPA calculator utilities
+├── config         # Spring Security, CORS, OpenAPI/Swagger, EduCloudProperties, DevAccountPasswordInitializer
+├── controller     # 14 thin REST controllers (/api/v1/*) — HTTP mapping & validation triggers
+├── dto            # Request/response Java records with Bean Validation annotations
+├── entity         # 15 JPA entities + 10 domain enums mapped to 16 MySQL tables
+├── exception      # Custom domain exceptions & @RestControllerAdvice global handler
+├── mapper         # Pure entity <-> DTO mapping functions
+├── repository     # 15 Spring Data JPA repositories & optimized queries
+├── security       # JWT provider, auth filter, UserDetailsService, rate limiter, cookie helper, AccessControlService
+├── service        # 15 business/domain services, @Transactional boundaries, authorization checks
+├── storage        # StorageService strategy (LocalStorageService + AWS SDK v2 S3StorageService)
+└── util           # ClientIpUtil, CsvUtil, PaginationUtil, TokenHashUtil
 ```
 
 ### Request Lifecycle
@@ -179,17 +179,15 @@ sequenceDiagram
 
 ```text
 frontend/src/
-├── assets/        # Logos, illustrations, static media
-├── components/    # Reusable UI primitives (Button, Card, Table, Modal, Toast, Skeleton, Badge)
+├── components/    # Reusable UI primitives (DataTable, Modal, Toast, Skeleton, Badge, etc.) & panels
+├── context/       # AuthContext (in-memory token + user), ThemeContext (light/dark), ToastContext
 ├── layouts/       # DashboardLayout (collapsible sidebar + topbar + breadcrumbs), AuthLayout
-├── pages/         # Route-level pages grouped by public / admin / faculty / student
-├── features/      # Domain-specific widgets & forms (attendance grid, marks entry, charts)
-├── services/      # Axios instance, interceptors, and API service modules per domain
-├── hooks/         # Custom hooks (useAuth, useTheme, useDebounce, usePagination)
-├── context/       # AuthContext (in-memory token + user) and ThemeContext (light/dark)
-├── routes/        # Route definitions, ProtectedRoute, RoleGuard
-├── utils/         # Formatters, GPA display helpers, CSV trigger, validation schemas
-└── styles/        # Tailwind CSS entry & CSS custom properties for Navy/Indigo theme
+├── pages/         # Route-level pages grouped by public / admin / faculty / student / shared
+├── routes/        # ProtectedRoute & PublicOnlyRoute guards
+├── services/      # Axios instance, single-flight refresh interceptors, and domain API modules
+├── styles/        # Tailwind CSS entry, print rules & CSS custom properties
+├── test/          # Vitest + happy-dom + React Testing Library test suite
+└── utils/         # Formatters, role mapping, navigation config & safe blob download helpers
 ```
 
 ---
@@ -199,13 +197,13 @@ frontend/src/
 ```mermaid
 flowchart LR
     C["DocumentController"] --> S["DocumentService (Validation + Authz)"]
-    S --> I["<<interface>> FileStorageService"]
-    I -->|"@Profile('dev') / storage.type=local"| L["LocalFileStorageService"]
-    I -->|"@Profile('prod') / storage.type=s3"| S3["S3FileStorageService"]
+    S --> I["<<interface>> StorageService"]
+    I -->|"educloud.storage.type=local"| L["LocalStorageService"]
+    I -->|"educloud.storage.type=s3"| S3["S3StorageService (AWS SDK v2)"]
 ```
 
 Validation rules enforced before storing any file:
-- Allowlisted MIME types and extensions (`.jpg`, `.jpeg`, `.png`, `.webp` for avatars; `.pdf` for academic documents).
+- Allowlisted MIME types and extensions (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.txt`, `.doc`, `.docx`) plus **magic-byte signature verification**.
 - Server-side filename randomization (`UUID` + sanitized extension) — original filename is stored only as metadata in MySQL to prevent path traversal.
 - Maximum file size capped at **5 MB** (`STORAGE_MAX_FILE_SIZE_MB`).
 
